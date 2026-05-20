@@ -407,3 +407,20 @@ body { font-size: 16px; line-height: 1.55; }
   font-family: inherit; font-size: 11px; color: var(--c-negro); cursor: pointer;
 }
 .toggle-btn.on { background: var(--c-terracota); color: var(--c-hueso); border-color: var(--c-terracota); }
+
+/* ═══ Mobile responsiveness fixes ═══ */
+@media (max-width: 540px) {
+  /* Loader: zoom shrinks layout + visual — 5×96+4×16=544px → 0.65=354px fits */
+  .loader-papers { zoom: 0.65; }
+
+  /* Modal: reduce padding so content isn't cramped */
+  .modal-overlay { padding: 10px; }
+  .modal-panel { padding: 24px 18px 28px; max-height: 93vh; }
+  .modal-close { top: 12px; right: 14px; }
+
+  /* About meta: single column on small screens */
+  .about-meta { grid-template-columns: 1fr; }
+
+  /* Featured back: reduce padding */
+  .back-center { padding: 24px 20px; }
+}

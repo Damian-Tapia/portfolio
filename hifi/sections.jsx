@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { COPY } from './copy.jsx';
 import { TEXT } from './projects/projects.jsx';
 import { PP, Papel, Garland, Cempasuchil, Vela } from './papel-picado.jsx';
@@ -312,13 +313,23 @@ function Projects({ lang }) {
   );
 }
 
+const PROJECT_IMAGES = {
+  'proline':   '/images/Proline.jpg',
+  'xcamp':     '/images/xcamp.png',
+  'co-labora': '/images/Colabora.png',
+};
+
 function FeaturedCard({ card, lang, featuredLabel, detail, flipped, onFlip, onShowMore }) {
+  const img = PROJECT_IMAGES[card.slug];
   return (
     <div className={`featured-card ${flipped ? 'flipped' : ''}`} onClick={onFlip}>
       <div className="featured-inner">
         <div className="featured-front">
           <div className="featured-illustration">
-            <div className="featured-icon-big">{card.icon}</div>
+            {img
+              ? <Image src={img} alt={card.name} fill style={{ objectFit: 'cover' }} />
+              : <div className="featured-icon-big">{card.icon}</div>
+            }
             <div className="featured-bg-pattern"/>
           </div>
           <div className="featured-meta">
@@ -360,12 +371,16 @@ function FeaturedCard({ card, lang, featuredLabel, detail, flipped, onFlip, onSh
 }
 
 function LoteriaCard({ card, lang, detail, flipped, onFlip, onShowMore }) {
+  const img = PROJECT_IMAGES[card.slug];
   return (
     <div className={`loteria-card ${flipped ? 'flipped' : ''}`} onClick={onFlip}>
       <div className="loteria-inner">
         <div className="loteria-front">
           <div className="loteria-illustration">
-            <div className="loteria-icon">{card.icon}</div>
+            {img
+              ? <Image src={img} alt={card.name} fill style={{ objectFit: 'contain', padding: '8px' }} />
+              : <div className="loteria-icon">{card.icon}</div>
+            }
           </div>
           <div className="loteria-caption">
             <div className="loteria-num mono">N° {card.num}</div>

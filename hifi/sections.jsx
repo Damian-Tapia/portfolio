@@ -152,9 +152,9 @@ function About({ lang }) {
           <div className="about-portrait">
             <div className="about-frame">
               <div className="about-img" aria-label="portrait placeholder">
-                <span className="about-img-label mono">retrato · b&w</span>
+                <Image src="/images/ofrenda-profile.png" alt="Portrait" fill style={{ objectFit: 'cover' }}/>
               </div>
-              <div className="about-frame-tag mono">IMG_001.jpg</div>
+              <div className="about-frame-tag mono">{a.frameTag}</div>
             </div>
             <div className="about-petals">
               <Cempasuchil size={40}/>
@@ -244,6 +244,19 @@ function ProjectModal({ detail, cardName, lang, onClose }) {
           ))}
         </ul>
 
+        {detail.url && (
+          <div className="modal-links">
+            <a href={detail.url} target="_blank" rel="noopener noreferrer" className="modal-link-btn mono">
+              {es ? 'visitar sitio →' : 'visit site →'}
+            </a>
+            {detail.playStore && (
+              <span className="modal-playstore mono">
+                {es ? '↳ disponible en Google Play' : '↳ available on Google Play'}
+              </span>
+            )}
+          </div>
+        )}
+
       </div>
     </div>
   );
@@ -296,9 +309,9 @@ function Projects({ lang }) {
           ))}
         </div>
 
-        <div className="projects-foot">
+        {/* <div className="projects-foot">
           <a href="#" className="link-arrow mono">{p.viewAll}</a>
-        </div>
+        </div> */}
       </div>
 
       {activeProject && (
@@ -314,7 +327,7 @@ function Projects({ lang }) {
 }
 
 const PROJECT_IMAGES = {
-  'proline':   '/images/Proline.jpg',
+  'proline':   '/images/Proline.png',
   'xcamp':     '/images/xcamp.png',
   'co-labora': '/images/Colabora.png',
 };
@@ -327,7 +340,7 @@ function FeaturedCard({ card, lang, featuredLabel, detail, flipped, onFlip, onSh
         <div className="featured-front">
           <div className="featured-illustration">
             {img
-              ? <Image src={img} alt={card.name} fill style={{ objectFit: 'cover' }} />
+              ? <Image src={img} alt={card.name} fill style={{ objectFit: 'contain' }} />
               : <div className="featured-icon-big">{card.icon}</div>
             }
             <div className="featured-bg-pattern"/>

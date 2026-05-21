@@ -33,6 +33,7 @@ export const COPY = {
         { k: 'estado', v: '● disponible', live: true },
         { k: 'idiomas', v: 'ES nativo · EN B2' },
       ],
+      frameTag: 'Aquí estiro la pata',
     },
     projects: {
       label: 'obra completa',
@@ -106,6 +107,7 @@ export const COPY = {
         { k: 'status', v: '● available', live: true },
         { k: 'languages', v: 'ES native · EN B2' },
       ],
+      frameTag: 'Where I kick the bucket',
     },
     projects: {
       label: 'complete works',

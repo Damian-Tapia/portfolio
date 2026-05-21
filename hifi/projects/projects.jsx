@@ -82,17 +82,19 @@ export const TEXT = {
               'Eliminación de conflictos de estado entre features en curso y ciclos de review más rápidos al poder comparar implementaciones en paralelo.',
           },
         ],
+        url: 'https://m.proline.mx',
+        playStore: true,
       },
 
       xcamp: {
         slug: 'xcamp',
         descripcion:
-          'Xcamp es una plataforma educativa con flujos de onboarding y aprendizaje multi-paso. El producto ya estaba en producción con una base de usuarios activa cuando entré al proyecto.',
+          'Xcamp es una plataforma colaborativa de gestión de activos para el ecosistema startup. Conecta founders, inversores, mentores y colaboradores en un espacio digital compartido, usando IA y blockchain para rastrear contribuciones, asignar valor y escalar proyectos desde la ideación hasta el crecimiento. El producto ya estaba en producción con una base de usuarios activa cuando entré al proyecto.',
         rolYContexto: {
           rol: 'Frontend Angular Developer & UI/UX Designer',
           periodo: '2025',
           resumen:
-            'Llegué a un codebase Angular 17 existente con deuda técnica visual, inconsistencias responsivas y sin convenciones claras de componentes. El reto no era construir desde cero — era mejorar sin romper.',
+            'Llegué a un codebase Angular 17 existente con deuda técnica visual, inconsistencias responsivas y sin convenciones claras de componentes. El reto no era construir desde cero — era mejorar sin romper los flujos críticos de incorporación de proyectos y seguimiento de startups que stakeholders activos ya utilizaban.',
         },
         desafios: [
           {
@@ -101,9 +103,9 @@ export const TEXT = {
               'Los componentes existentes tenían lógica duplicada, estilos en línea mezclados con SCSS y nomenclatura inconsistente, lo que dificultaba entender el alcance de cualquier cambio.',
           },
           {
-            titulo: 'Sin responsividad en flujos críticos',
+            titulo: 'Sin responsividad en flujos críticos de gestión',
             descripcion:
-              'Los flujos multi-paso principales no funcionaban correctamente en mobile ni tablet. Eran los flujos de mayor conversión del producto y cualquier cambio tenía riesgo alto.',
+              'Los flujos multi-paso de creación de proyectos, asignación de valor y seguimiento de KPIs no funcionaban correctamente en mobile ni tablet — precisamente los flujos que founders e inversores usan para monitorear el estado de sus startups.',
           },
           {
             titulo: 'Diseño y desarrollo desconectados',
@@ -141,6 +143,7 @@ export const TEXT = {
               'Consistencia visual y funcional entre módulos nuevos y existentes, con componentes que el equipo pudo reutilizar sin modificaciones.',
           },
         ],
+        url: 'https://xchange.eco',
       },
 
       freelance: {
@@ -335,6 +338,8 @@ export const TEXT = {
               'Eliminated state conflicts between in-progress features and faster review cycles by being able to compare implementations in parallel.',
           },
         ],
+        url: 'https://m.proline.mx',
+        playStore: true,
       },
 
       xcamp: {
@@ -394,6 +399,7 @@ export const TEXT = {
               'Visual and functional consistency between new and existing modules, with components the team could reuse without modifications.',
           },
         ],
+        url: 'https://xchange.eco',
       },
 
       freelance: {

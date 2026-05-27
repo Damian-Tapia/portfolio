@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://damian-dev.online/sitemap.xml

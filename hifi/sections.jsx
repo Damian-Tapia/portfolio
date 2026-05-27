@@ -151,8 +151,8 @@ function About({ lang }) {
         <div className="about-grid">
           <div className="about-portrait">
             <div className="about-frame">
-              <div className="about-img" aria-label="portrait placeholder">
-                <Image src="/images/ofrenda-profile.png" alt="Portrait" fill style={{ objectFit: 'cover' }}/>
+              <div className="about-img">
+                <Image src="/images/ofrenda-profile.png" alt="Damian Tapia" fill sizes="(max-width: 820px) 90vw, 352px" style={{ objectFit: 'cover' }}/>
               </div>
               <div className="about-frame-tag mono">{a.frameTag}</div>
             </div>
@@ -340,7 +340,7 @@ function FeaturedCard({ card, lang, featuredLabel, detail, flipped, onFlip, onSh
         <div className="featured-front">
           <div className="featured-illustration">
             {img
-              ? <Image src={img} alt={card.name} fill style={{ objectFit: 'contain' }} />
+              ? <Image src={img} alt={card.name} fill sizes="(max-width: 720px) 100vw, 55vw" style={{ objectFit: 'contain' }} />
               : <div className="featured-icon-big">{card.icon}</div>
             }
             <div className="featured-bg-pattern"/>
@@ -391,7 +391,7 @@ function LoteriaCard({ card, lang, detail, flipped, onFlip, onShowMore }) {
         <div className="loteria-front">
           <div className="loteria-illustration">
             {img
-              ? <Image src={img} alt={card.name} fill style={{ objectFit: 'contain', padding: '8px' }} />
+              ? <Image src={img} alt={card.name} fill sizes="(max-width: 520px) 100vw, (max-width: 900px) 50vw, 33vw" style={{ objectFit: 'contain', padding: '8px' }} />
               : <div className="loteria-icon">{card.icon}</div>
             }
           </div>

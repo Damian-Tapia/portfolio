@@ -1,4 +1,5 @@
 import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import '../hifi/tokens.css';
 import '../hifi/styles.css';
 
@@ -61,6 +62,7 @@ export default function RootLayout({ children }) {
     <html lang="es">
       <body className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );

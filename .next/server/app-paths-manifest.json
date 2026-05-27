@@ -1,3 +1,8 @@
 {
-  "/page": "app/page.js"
+  "/_not-found/page": "app/_not-found/page.js",
+  "/page": "app/page.js",
+  "/apple-icon.png/route": "app/apple-icon.png/route.js",
+  "/sitemap.xml/route": "app/sitemap.xml/route.js",
+  "/proyectos/[slug]/page": "app/proyectos/[slug]/page.js",
+  "/icon.png/route": "app/icon.png/route.js"
 }

@@ -200,6 +200,8 @@ function Papel({ color = PP.terracota, w = 200, h = 160, pattern = 'code', id, c
       height={h + 12}
       viewBox={`0 0 ${w} ${h + 12}`}
       style={{ overflow: 'visible', ...style }}
+      aria-hidden="true"
+      focusable="false"
     >
       <defs>
         <mask id={maskId} maskUnits="userSpaceOnUse">
@@ -231,8 +233,14 @@ function Papel({ color = PP.terracota, w = 200, h = 160, pattern = 'code', id, c
 // Garland: row of papeles on a curved string, with sway animation
 function Garland({ pieces, style = {}, staticSway = false }) {
   const ref = React.useRef(null);
-  const [w, setW] = React.useState(1200);
-  React.useEffect(() => {
+  const [w, setW] = React.useState(0);
+
+  // useLayoutEffect fires synchronously before browser paint — prevents layout shift (CLS)
+  // Falls back to useEffect on SSR where window is unavailable
+  const useIsomorphicLayoutEffect =
+    typeof window !== 'undefined' ? React.useLayoutEffect : React.useEffect;
+
+  useIsomorphicLayoutEffect(() => {
     const update = () => ref.current && setW(ref.current.offsetWidth);
     update();
     const ro = new ResizeObserver(update);
@@ -241,26 +249,30 @@ function Garland({ pieces, style = {}, staticSway = false }) {
   }, []);
 
   const count = pieces.length;
-  const pieceW = Math.min(150, Math.max(88, (w - 40) / count - 10));
+  const pieceW = w ? Math.min(150, Math.max(88, (w - 40) / count - 10)) : 100;
   const pieceH = pieceW * 0.78;
   const uid = React.useId().replace(/:/g, '');
 
   return (
     <div ref={ref} className="pp-garland" style={{ position: 'relative', width: '100%', minHeight: pieceH + 30, ...style }}>
-      <svg width="100%" height="18" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }} preserveAspectRatio="none">
-        <path d={`M 0 4 Q ${w / 2} 16, ${w} 4`} stroke="var(--c-tinta)" strokeWidth="0.8" fill="none" opacity="0.4"/>
-      </svg>
-      <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-start', paddingTop: 8, width: '100%' }}>
-        {pieces.map((p, i) => (
-          <div key={i} className={`pp-sway pp-sway-${i % 4}`} style={{
-            transformOrigin: 'top center',
-            animationDelay: `${i * 0.15}s`,
-            animationPlayState: staticSway ? 'paused' : 'running',
-          }}>
-            <Papel id={`${uid}-${i}`} color={p.color} pattern={p.pattern} w={pieceW} h={pieceH}/>
+      {w > 0 && (
+        <>
+          <svg width="100%" height="18" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d={`M 0 4 Q ${w / 2} 16, ${w} 4`} stroke="var(--c-tinta)" strokeWidth="0.8" fill="none" opacity="0.4"/>
+          </svg>
+          <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-start', paddingTop: 8, width: '100%' }}>
+            {pieces.map((p, i) => (
+              <div key={i} className={`pp-sway pp-sway-${i % 4}`} style={{
+                transformOrigin: 'top center',
+                animationDelay: `${i * 0.15}s`,
+                animationPlayState: staticSway ? 'paused' : 'running',
+              }}>
+                <Papel id={`${uid}-${i}`} color={p.color} pattern={p.pattern} w={pieceW} h={pieceH}/>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </>
+      )}
     </div>
   );
 }
@@ -268,7 +280,7 @@ function Garland({ pieces, style = {}, staticSway = false }) {
 function Cempasuchil({ size = 40, style = {}, petalColor = 'var(--c-ocre)', coreColor = 'var(--c-oxido)' }) {
   const petals = 14;
   return (
-    <svg width={size} height={size} viewBox="-24 -24 48 48" style={{ display: 'inline-block', ...style }}>
+    <svg width={size} height={size} viewBox="-24 -24 48 48" style={{ display: 'inline-block', ...style }} aria-hidden="true" focusable="false">
       {[...Array(petals)].map((_, i) => {
         const a = (i / petals) * 360;
         const rad = a * Math.PI / 180;
@@ -305,7 +317,7 @@ function Cempasuchil({ size = 40, style = {}, petalColor = 'var(--c-ocre)', core
 
 function Vela({ size = 48, lit = true, style = {}, flicker = true }) {
   return (
-    <svg width={size} height={size * 2.2} viewBox="0 0 30 54" style={{ display: 'inline-block', ...style }}>
+    <svg width={size} height={size * 2.2} viewBox="0 0 30 54" style={{ display: 'inline-block', ...style }} aria-hidden="true" focusable="false">
       {lit && (
         <g className={flicker ? 'vela-flame' : ''}>
           <ellipse cx="15" cy="5" rx="3.5" ry="7" fill="var(--c-ocre)" opacity="0.7"/>

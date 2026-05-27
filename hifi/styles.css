@@ -342,6 +342,7 @@ body { font-size: 16px; line-height: 1.55; }
   position: fixed; inset: 0; z-index: 500;
   background: color-mix(in oklab, var(--c-negro) 88%, transparent);
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex; align-items: center; justify-content: center;
   padding: 24px;
   animation: modal-fade .2s ease;
@@ -414,6 +415,20 @@ body { font-size: 16px; line-height: 1.55; }
 .toggle-btn.on { background: var(--c-terracota); color: var(--c-hueso); border-color: var(--c-terracota); }
 
 /* ═══ Mobile responsiveness fixes ═══ */
+@media (max-width: 720px) {
+  /* backdrop-filter: blur is GPU-expensive on mobile — replace with solid bg */
+  .modal-overlay {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(31, 26, 21, 0.96);
+  }
+  .nav[data-scrolled="true"] {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: color-mix(in oklab, var(--c-hueso) 97%, transparent);
+  }
+}
+
 @media (max-width: 540px) {
   /* Loader: zoom shrinks layout + visual — 5×96+4×16=544px → 0.65=354px fits */
   .loader-papers { zoom: 0.65; }
@@ -428,4 +443,11 @@ body { font-size: 16px; line-height: 1.55; }
 
   /* Featured back: reduce padding */
   .back-center { padding: 24px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-paper, .pp-sway, .vela-flame, .dot-pulse,
+  .hero-deco > *, .about-petals > *, .hero-scroll, .petal,
+  .featured-inner, .loteria-inner { animation: none !important; transition: none !important; }
+  .modal-overlay, .modal-panel { animation: none !important; }
 }

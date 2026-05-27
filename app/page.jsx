@@ -6,7 +6,7 @@ const TWEAKS = {
   lang: 'es',
   palette: 'tierra',
   petals: false,
-  loaderMs: 3000,
+  loaderMs: 2000,
 };
 
 export default function Page() {

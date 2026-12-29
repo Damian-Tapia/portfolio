@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback, useId } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { COPY } from './copy.jsx';
-import { getCase, primaryCases, secondaryCases } from './projects/projects.jsx';
+import { getCase, primaryCases, secondaryCases, stackOf } from './projects/projects.jsx';
 import { CaseMotif } from './motifs.jsx';
 import { SITE, CV_URL } from './config.js';
 import { PP, Garland, Cempasuchil, Vela } from './papel-picado.jsx';
@@ -88,6 +88,17 @@ function Nav({ lang, setLang }) {
             <span className="sep" aria-hidden="true">/</span>
             <span className={lang === 'en' ? 'on' : 'off'}>EN</span>
           </button>
+          {CV_URL && (
+            <a
+              href={CV_URL}
+              className="btn btn-ghost btn-sm nav-cv"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={n.cvAria}
+            >
+              {n.cv}
+            </a>
+          )}
           <a href="#casos" className="btn btn-primary btn-sm nav-cta">{n.cta}</a>
           <button
             type="button"
@@ -112,13 +123,57 @@ function Nav({ lang, setLang }) {
             </li>
           ))}
         </ul>
-        {CV_URL && (
-          <a href={CV_URL} className="btn btn-ghost btn-sm" download onClick={() => setOpen(false)}>
-            {n.ctaSecondary}
-          </a>
-        )}
+        <div className="nav-mobile-foot">
+          {CV_URL && (
+            <a
+              href={CV_URL}
+              className="btn btn-primary btn-sm"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={n.cvAria}
+              onClick={() => setOpen(false)}
+            >
+              {n.cv}
+            </a>
+          )}
+          <SocialLinks lang={lang} className="nav-mobile-social" onNavigate={() => setOpen(false)} />
+        </div>
       </div>
     </nav>
+  );
+}
+
+/* ─── ENLACES A PERFILES ──────────────────────────────────
+   Texto pequeño con icono decorativo: el nombre visible ya da
+   el nombre accesible, por eso los SVG van aria-hidden.        */
+function SocialLinks({ lang, className = '', onNavigate }) {
+  const n = COPY[lang].nav;
+  const items = [
+    {
+      href: SITE.linkedin,
+      label: 'LinkedIn',
+      path: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05a4.2 4.2 0 0 1 3.78-2.08c4.04 0 4.79 2.66 4.79 6.12V21h-4v-5.4c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.07 1.4-2.07 2.85V21H9z',
+    },
+    {
+      href: SITE.github,
+      label: 'GitHub',
+      path: 'M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z',
+    },
+  ];
+  return (
+    <ul className={`social-links ${className}`.trim()} aria-label={n.socialLabel}>
+      {items.map((i) => (
+        <li key={i.label}>
+          <a href={i.href} target="_blank" rel="noopener noreferrer" onClick={onNavigate}>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+              <path d={i.path} fill="currentColor" />
+            </svg>
+            {i.label}
+            <span className="social-ext" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -140,10 +195,18 @@ function Hero({ lang }) {
         ]}
       />
       <div className="hero-inner">
-        <p className="hero-eyebrow mono">
-          <span className="dot-pulse" aria-hidden="true" />
-          {h.eyebrow}
-        </p>
+        {/* Las flores iban sueltas en la esquina y flotando; ancladas al
+            eyebrow quedan como parte de la composición, no como adorno a la deriva. */}
+        <div className="hero-top">
+          <p className="hero-eyebrow mono">
+            <span className="dot-pulse" aria-hidden="true" />
+            {h.eyebrow}
+          </p>
+          <span className="hero-deco" aria-hidden="true">
+            <Cempasuchil size={30} />
+            <Cempasuchil size={20} petalColor="var(--c-oxido)" />
+          </span>
+        </div>
 
         <h1 className="hero-title">{h.title}</h1>
 
@@ -163,16 +226,21 @@ function Hero({ lang }) {
           </a>
           <a href="#contacto" className="btn btn-ghost">{h.cta2}</a>
           {CV_URL && (
-            <a href={CV_URL} className="btn btn-ghost" download>{n.ctaSecondary}</a>
+            <a
+              href={CV_URL}
+              className="btn btn-ghost"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={n.cvAria}
+            >
+              {n.cv}
+            </a>
           )}
         </div>
 
-        <p className="hero-note">{h.note}</p>
+        <SocialLinks lang={lang} className="hero-social" />
 
-        <div className="hero-deco" aria-hidden="true">
-          <Cempasuchil size={52} />
-          <Cempasuchil size={34} petalColor="var(--c-oxido)" />
-        </div>
+        <p className="hero-note">{h.note}</p>
       </div>
     </section>
   );
@@ -215,7 +283,7 @@ function PrimaryCaseCard({ c, lang, onOpen, t }) {
         <p className="case-subtitle">{l.subtitle}</p>
         <p className="case-blurb">{l.blurb}</p>
         <ul className="stack-chips" aria-label={t.stack}>
-          {c.stack.map((s) => (
+          {stackOf(c, lang).map((s) => (
             <li key={s} className="chip mono">{s}</li>
           ))}
         </ul>
@@ -239,19 +307,23 @@ function SecondaryCaseCard({ c, lang, onOpen, t }) {
       </div>
       <div className="loteria-illustration">
         <CaseVisual c={c} l={l} />
+        {/* El arte original lleva un "01" impreso que contradice el N° real
+            del caso. Se cubre con una insignia en el lenguaje del sitio en
+            vez de retocar el ráster, que tiene grano de papel. */}
+        {c.artNumberPatch && <span className="loteria-badge mono" aria-hidden="true">{c.num}</span>}
       </div>
       <div className="loteria-body">
         <p className="loteria-num mono">N° {c.num} · {l.year}</p>
         <h3 className="loteria-name" id={headingId}>{l.name}</h3>
         <p className="loteria-subtitle">{l.subtitle}</p>
         <ul className="stack-chips" aria-label={t.stack}>
-          {c.stack.slice(0, 4).map((s) => (
+          {stackOf(c, lang).slice(0, 4).map((s) => (
             <li key={s} className="chip chip-sm mono">{s}</li>
           ))}
         </ul>
-        <button type="button" className="link-btn mono loteria-open" onClick={() => onOpen(c.slug)}>
+        <button type="button" className="btn btn-primary case-open" onClick={() => onOpen(c.slug)}>
           {t.open}
-          <span aria-hidden="true"> →</span>
+          <span className="btn-arrow" aria-hidden="true">→</span>
           <span className="sr-only"> — {l.name}</span>
         </button>
       </div>
@@ -321,54 +393,61 @@ function CaseModal({ slug, lang, onClose }) {
         className={`modal-panel${closing ? ' modal-closing' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="modal-close" onClick={close} aria-label={t.close}>
-          <span aria-hidden="true">✕</span>
-        </button>
-
+        {/* Encabezado y acción quedan fijos: el cuerpo es lo único que
+            desplaza, así el título y "Abrir caso completo" nunca se pierden. */}
         <header className="modal-header">
+          <button type="button" className="modal-close" onClick={close} aria-label={t.close}>
+            <span aria-hidden="true">✕</span>
+          </button>
           <p className="modal-kicker mono">{l.kicker}</p>
           <h2 className="modal-name" id={titleId}>{l.name}</h2>
           <p className="modal-period mono">{l.subtitle} · {l.year}</p>
         </header>
 
-        <section className="modal-block">
-          <h3 className="modal-block-title mono">{t.problem}</h3>
-          <p>{l.problem}</p>
-        </section>
+        <div className="modal-scroll">
+          {/* Rol y stack arriba: son lo primero que busca quien revisa. */}
+          <div className="modal-meta">
+            <div className="modal-meta-row">
+              <h3 className="modal-block-title mono">{t.role}</h3>
+              <p className="modal-meta-role">{l.role}</p>
+            </div>
+            <div className="modal-meta-row">
+              <h3 className="modal-block-title mono">{t.stack}</h3>
+              <ul className="stack-chips modal-stack">
+                {stackOf(c, lang).map((x) => <li key={x} className="chip chip-sm mono">{x}</li>)}
+              </ul>
+            </div>
+          </div>
 
-        <section className="modal-block">
-          <h3 className="modal-block-title mono">{t.role}</h3>
-          <p>{l.role}</p>
-        </section>
+          <section className="modal-block">
+            <h3 className="modal-block-title mono">{t.problem}</h3>
+            <p>{l.problem}</p>
+          </section>
 
-        <section className="modal-block">
-          <h3 className="modal-block-title mono">{t.did}</h3>
-          <ul className="modal-list">
-            {l.did.map((d) => <li key={d}>{d}</li>)}
-          </ul>
-        </section>
+          <section className="modal-block">
+            <h3 className="modal-block-title mono">{t.did}</h3>
+            <ul className="modal-list">
+              {l.did.map((d) => <li key={d}>{d}</li>)}
+            </ul>
+          </section>
 
-        <section className="modal-block">
-          <h3 className="modal-block-title mono">{t.result}</h3>
-          <p className="modal-result">{l.result}</p>
-        </section>
+          <section className="modal-block">
+            <h3 className="modal-block-title mono">{t.result}</h3>
+            <p className="modal-result">{l.result}</p>
+          </section>
 
-        <section className="modal-block">
-          <h3 className="modal-block-title mono">{t.stack}</h3>
-          <ul className="stack-chips modal-stack">
-            {c.stack.map((s) => <li key={s} className="chip chip-sm mono">{s}</li>)}
-          </ul>
-        </section>
-
-        {l.note && (
-          <p className="modal-note">
-            <strong className="mono">{t.confidential}:</strong> {l.note}
-          </p>
-        )}
+          {l.note && (
+            <p className="modal-note">
+              <strong className="mono">{t.confidential}</strong>
+              {l.note}
+            </p>
+          )}
+        </div>
 
         <footer className="modal-links">
-          <Link href={`/proyectos/${c.slug}`} className="modal-link-btn mono">
-            {t.fullCase} <span aria-hidden="true">→</span>
+          <Link href={`/proyectos/${c.slug}`} className="btn btn-primary btn-sm modal-cta">
+            {t.fullCase}
+            <span className="btn-arrow" aria-hidden="true">→</span>
           </Link>
           {c.url && (
             <a href={c.url} target="_blank" rel="noopener noreferrer" className="modal-link-btn mono">
@@ -495,11 +574,16 @@ function Skills({ lang }) {
         <SectionHeader num="05" label={s.label} title={s.title} />
         <div className="skills-grid">
           {s.cats.map((cat) => (
-            <section key={cat.t} className="skills-cat">
+            <section key={cat.t} className="skills-cat" data-muted={!!cat.muted}>
               <h3 className="skills-cat-title mono">{cat.t}</h3>
               <ul className="skills-cat-items">
                 {cat.items.map((i) => <li key={i}>{i}</li>)}
               </ul>
+              {cat.more && (
+                <p className="skills-cat-more">
+                  <span className="mono">{s.moreLabel}:</span> {cat.more.join(' · ')}
+                </p>
+              )}
             </section>
           ))}
         </div>
@@ -556,7 +640,15 @@ function Contact({ lang }) {
               {c.cta2}
             </a>
             {CV_URL && (
-              <a href={CV_URL} className="btn btn-ghost btn-on-dark" download>{c.cv}</a>
+              <a
+                href={CV_URL}
+                className="btn btn-ghost btn-on-dark"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={COPY[lang].nav.cvAria}
+              >
+                {c.cv}
+              </a>
             )}
           </div>
 

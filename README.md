@@ -45,8 +45,11 @@ La home, el modal, la ruta `/proyectos/[slug]` y el sitemap se actualizan solos.
 
 ### CV
 
-`CV_URL` en `hifi/config.js` es `null` por defecto y los botones de descarga no se
-renderizan. Para activarlos: deja el PDF en `public/` y apunta `CV_URL` a su ruta.
+El PDF vive en `public/damian-tapia-cv.pdf` y la ruta se declara en
+`hifi/config.js` (`CV_URL`). Para reemplazarlo, sustituye el archivo
+conservando el nombre. Si pones `CV_URL` en `null`, los enlaces al CV
+dejan de renderizarse en lugar de quedar rotos.
+
 
 ## Correr localmente
 

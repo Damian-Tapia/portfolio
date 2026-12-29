@@ -28,9 +28,14 @@ body { font-size: 16px; line-height: 1.6; }
   outline-offset: 3px;
   border-radius: 1px;
 }
-.modal-panel :where(a, button):focus-visible { outline-color: var(--c-ocre); }
-.contact-card :where(a, button):focus-visible { outline-color: var(--c-ocre); }
+/* Sobre fondo oscuro el óxido casi no se ve: el foco pasa a ocre. */
+.modal-panel :where(a, button, [tabindex]):focus-visible,
+.contact-card :where(a, button, [tabindex]):focus-visible,
+.process :where(a, button, [tabindex]):focus-visible,
+.site-footer :where(a, button, [tabindex]):focus-visible { outline-color: var(--c-ocre-soft); }
 .modal-panel:focus { outline: none; }
+/* La interacción no se señala solo con color. */
+.nav-links a:hover, .nav-links a:focus-visible { text-decoration: underline; text-underline-offset: 5px; }
 
 /* ═══ Nav ═══ */
 .nav {
@@ -104,6 +109,21 @@ body { font-size: 16px; line-height: 1.6; }
 }
 .link-btn:hover { color: var(--c-negro); }
 
+/* ═══ Enlaces a perfiles ═══ */
+.social-links { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; }
+.social-links a {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .3px;
+  color: var(--c-oxido); text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--c-oxido) 45%, transparent);
+  padding: 4px 0; transition: color .15s, border-color .15s;
+}
+.social-links a:hover { color: var(--c-negro); border-bottom-color: var(--c-negro); }
+.social-links svg { flex: none; }
+.social-ext { font-size: 10px; opacity: .75; }
+.hero-social { margin: 0 0 26px; }
+.nav-mobile-social a { color: var(--c-oxido); }
+
 /* ═══ Section header ═══ */
 .sh { display: grid; grid-template-columns: auto 1fr; gap: clamp(14px, 3vw, 28px); align-items: start; margin-bottom: clamp(28px, 5vw, 52px); }
 .sh-num {
@@ -156,9 +176,8 @@ body { font-size: 16px; line-height: 1.6; }
   font-size: 14.5px; color: var(--c-tinta); margin: 0; max-width: 54ch;
   padding-left: 14px; border-left: 2px solid var(--c-terracota);
 }
-.hero-deco { position: absolute; top: 4px; right: var(--pad-x); display: flex; flex-direction: column; gap: 18px; align-items: center; }
-.hero-deco > * { animation: float 6s ease-in-out infinite; }
-.hero-deco > *:nth-child(2) { animation-delay: 1s; animation-duration: 7s; }
+.hero-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.hero-deco { display: inline-flex; align-items: center; gap: 10px; opacity: .9; }
 @keyframes float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-12px) rotate(7deg); } }
 
 /* ═══ Casos ═══ */
@@ -217,12 +236,24 @@ body { font-size: 16px; line-height: 1.6; }
 .loteria-corners span:nth-child(3) { bottom: 5px; left: 5px; border-right: none; border-top: none; }
 .loteria-corners span:nth-child(4) { bottom: 5px; right: 5px; border-left: none; border-top: none; }
 .loteria-illustration {
-  position: relative; aspect-ratio: 16 / 10;
+  position: relative; aspect-ratio: 1 / 1;
   border: 1px solid color-mix(in oklab, var(--c-oxido) 45%, transparent);
   background:
     radial-gradient(color-mix(in oklab, var(--c-terracota) 14%, transparent) 1px, transparent 1.5px) 0 0 / 12px 12px,
     color-mix(in oklab, var(--c-hueso-warm) 80%, var(--c-hueso));
   overflow: hidden;
+}
+/* Cubre el "01" impreso en el arte de Proline y Xcamp con el N° real.
+   Posición en % de la ilustración, que es cuadrada igual que el origen. */
+.loteria-badge {
+  /* Caja medida sobre el arte: el "01" ocupa x 18.3–25.7% y 6.8–16.5%.
+     La insignia la cubre con margen y queda dentro del área turquesa. */
+  position: absolute; left: 16.8%; top: 5.2%;
+  width: 11.6%; height: 12.6%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--c-negro); color: var(--c-hueso);
+  font-size: clamp(9px, 1.15vw, 15px); font-weight: 500; letter-spacing: .5px;
+  line-height: 1;
 }
 .loteria-body { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
 .loteria-num { font-size: 10.5px; letter-spacing: 1.8px; color: var(--c-oxido); margin: 0; }
@@ -244,9 +275,14 @@ body { font-size: 16px; line-height: 1.6; }
 .modal-overlay.modal-closing { animation: modal-fade-out .18s ease forwards; }
 .modal-panel {
   position: relative; background: var(--c-negro); color: var(--c-hueso);
-  width: min(760px, 100%); max-height: 88vh; overflow-y: auto;
-  padding: clamp(28px, 4vw, 44px); border-top: 3px solid var(--c-ocre);
+  width: min(780px, 100%); max-height: 88vh;
+  display: flex; flex-direction: column;
+  border-top: 3px solid var(--c-ocre);
   box-shadow: var(--shadow-lg); animation: modal-up .24s cubic-bezier(.2,.8,.2,1);
+}
+.modal-scroll {
+  flex: 1 1 auto; overflow-y: auto; min-height: 0;
+  padding: clamp(18px, 2.4vw, 26px) clamp(22px, 4vw, 44px);
 }
 .modal-panel.modal-closing { animation: modal-down .18s ease forwards; }
 @keyframes modal-fade { from { opacity: 0 } to { opacity: 1 } }
@@ -255,14 +291,31 @@ body { font-size: 16px; line-height: 1.6; }
 @keyframes modal-down { from { opacity: 1 } to { opacity: 0; transform: translateY(8px) } }
 
 .modal-close {
-  position: absolute; top: 14px; right: 16px;
+  position: absolute; top: 0; right: 0;
   background: transparent; border: 1px solid color-mix(in oklab, var(--c-hueso) 35%, transparent);
   color: var(--c-hueso); width: 34px; height: 34px; cursor: pointer;
   font-family: var(--font-mono); font-size: 14px; line-height: 1;
 }
 .modal-close:hover { background: color-mix(in oklab, var(--c-hueso) 14%, transparent); }
 
-.modal-header { margin: 0 0 26px; padding-right: 44px; }
+.modal-header {
+  position: relative; flex: none; margin: 0;
+  padding: clamp(22px, 3vw, 30px) clamp(22px, 4vw, 44px) 16px;
+  padding-right: clamp(62px, 7vw, 84px);
+  border-bottom: 1px solid color-mix(in oklab, var(--c-hueso) 18%, transparent);
+  background: var(--c-negro);
+}
+.modal-header .modal-close { top: 16px; right: 18px; }
+
+/* Rol y stack en una franja compacta: entran en el primer pantallazo. */
+.modal-meta {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px;
+  padding-bottom: 20px; margin-bottom: 22px;
+  border-bottom: 1px dashed color-mix(in oklab, var(--c-hueso) 20%, transparent);
+}
+.modal-meta-row { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.modal-meta-role { margin: 0; font-size: 14px; line-height: 1.55; color: color-mix(in oklab, var(--c-hueso) 90%, transparent); }
+@media (max-width: 620px) { .modal-meta { grid-template-columns: 1fr; } }
 .modal-kicker { font-size: 11px; letter-spacing: 2.2px; color: var(--c-ocre); text-transform: uppercase; margin: 0 0 10px; }
 .modal-name { font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: clamp(28px, 4.6vw, 40px); color: var(--c-hueso); margin: 0 0 8px; line-height: 1; }
 .modal-period { font-size: 12.5px; color: color-mix(in oklab, var(--c-hueso) 72%, transparent); margin: 0; }
@@ -287,15 +340,20 @@ body { font-size: 16px; line-height: 1.6; }
 .modal-note strong { color: var(--c-ocre); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; display: block; margin-bottom: 4px; }
 
 .modal-links {
-  display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center;
-  padding-top: 18px; border-top: 1px solid color-mix(in oklab, var(--c-hueso) 20%, transparent);
+  flex: none; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center;
+  padding: 16px clamp(22px, 4vw, 44px);
+  border-top: 1px solid color-mix(in oklab, var(--c-hueso) 20%, transparent);
+  background: var(--c-negro);
 }
+.modal-cta { background: var(--c-ocre); color: var(--c-negro); box-shadow: 0 2px 0 var(--c-oxido); }
+.modal-cta:hover { background: var(--c-ocre-soft); }
+.modal-note strong { display: block; margin-bottom: 4px; }
 .modal-link-btn { font-size: 13px; color: var(--c-ocre); text-decoration: none; letter-spacing: .6px; border-bottom: 1px solid currentColor; }
 .modal-link-btn:hover { color: var(--c-hueso); }
 .modal-playstore { font-size: 12px; color: color-mix(in oklab, var(--c-hueso) 70%, transparent); }
 
 /* ═══ Proceso con IA ═══ */
-.process { padding: clamp(56px, 8vw, 96px) 0; background: var(--c-negro); color: var(--c-hueso); }
+.process { padding: clamp(56px, 8vw, 96px) 0 clamp(40px, 5vw, 64px); background: var(--c-negro); color: var(--c-hueso); }
 .process .sh-num, .process .sh-label { color: var(--c-ocre); }
 .process .sh-title { color: var(--c-hueso); max-width: 24ch; }
 .process .sh-subtitle { color: color-mix(in oklab, var(--c-hueso) 82%, transparent); }
@@ -310,7 +368,7 @@ body { font-size: 16px; line-height: 1.6; }
 .process-closing {
   font-family: var(--font-display); font-style: italic;
   font-size: clamp(20px, 2.6vw, 30px); line-height: 1.3;
-  margin: clamp(32px, 5vw, 56px) 0 0; color: var(--c-ocre);
+  margin: clamp(28px, 4vw, 40px) 0 0; color: var(--c-ocre);
   max-width: 24ch;
 }
 
@@ -343,6 +401,12 @@ body { font-size: 16px; line-height: 1.6; }
 .skills-cat-title { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--c-oxido); margin: 0 0 12px; font-weight: 500; }
 .skills-cat-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .skills-cat-items li { font-size: 14.5px; color: var(--c-tinta); }
+.skills-cat-more { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--c-tinta); }
+.skills-cat-more .mono { font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--c-oxido); }
+/* Backend va al final y con menos peso para no diluir el perfil frontend. */
+.skills-cat[data-muted="true"] { border-top-color: color-mix(in oklab, var(--c-negro) 40%, transparent); }
+.skills-cat[data-muted="true"] .skills-cat-items { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
+.skills-cat[data-muted="true"] .skills-cat-items li { font-size: 13.5px; }
 
 /* ═══ Contacto ═══ */
 .contact { position: relative; padding: clamp(56px, 8vw, 96px) 0 clamp(40px, 6vw, 64px); }
@@ -426,7 +490,7 @@ body { font-size: 16px; line-height: 1.6; }
     backdrop-filter: none; -webkit-backdrop-filter: none;
     background: color-mix(in oklab, var(--c-hueso) 97%, transparent);
   }
-  .hero-deco { display: none; }
+  .hero-deco { gap: 8px; }
   .hero-sub-full { display: none; }
   .hero-sub-short { display: block; }
   .loteria-grid { grid-template-columns: 1fr; }
@@ -454,4 +518,45 @@ body { font-size: 16px; line-height: 1.6; }
     transition-duration: .001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+/* ═══ Pasada de correcciones: responsive de CV, redes e insignia ═══ */
+@media (max-width: 1000px) {
+  /* El CV baja al menú móvil para no saturar la barra. */
+  .nav-cv { display: none; }
+}
+.nav-mobile-foot {
+  display: flex; flex-direction: column; gap: 14px;
+  padding-top: 16px; margin-top: 4px;
+  border-top: 1px solid color-mix(in oklab, var(--c-negro) 14%, transparent);
+}
+.nav-mobile-foot .btn { justify-content: center; }
+
+@media (max-width: 540px) {
+  /* Área de toque cómoda en los botones principales. */
+  .hero-ctas .btn, .nav-mobile-foot .btn, .case-open, .modal-cta { min-height: 46px; }
+  .hero-ctas { gap: 10px; }
+  .hero-ctas .btn { width: 100%; justify-content: center; }
+  .social-links { gap: 4px 16px; }
+  .modal-links { gap: 10px 16px; }
+  .modal-links .modal-cta { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 760px) {
+  .loteria-badge { font-size: 11px; }
+}
+
+/* En móvil el modal aprieta el ritmo vertical para que los logros
+   empiecen a verse sin desplazar: se reduce el aire, no el contenido. */
+@media (max-width: 620px) {
+  .modal-header { padding-top: 18px; padding-bottom: 12px; }
+  .modal-meta { gap: 10px; padding-bottom: 14px; margin-bottom: 16px; }
+  .modal-meta-row { gap: 6px; }
+  .modal-meta-role { font-size: 13.5px; line-height: 1.5; }
+  .modal-block { margin-bottom: 18px; }
+  .modal-block-title { margin-bottom: 7px; }
+  .modal-block p { font-size: 14.5px; line-height: 1.6; }
+  .modal-scroll { padding-top: 14px; }
+  .modal-stack .chip { font-size: 10.5px; padding: 3px 7px; }
 }

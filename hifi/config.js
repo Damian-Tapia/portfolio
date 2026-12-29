@@ -12,6 +12,6 @@ export const SITE = {
   experienceYears: '2.5',
 };
 
-// CV: deja el PDF en /public y pon aquí la ruta (p. ej. '/cv-damian-tapia.pdf').
-// Mientras sea null, los botones de descarga no se renderizan para no publicar un enlace roto.
-export const CV_URL = null;
+// CV: el PDF vive en /public. Si lo reemplazas, conserva el nombre o actualiza esta ruta.
+// Si se pone en null, los enlaces al CV dejan de renderizarse en vez de quedar rotos.
+export const CV_URL = '/damian-tapia-cv.pdf';

@@ -15,8 +15,11 @@ export default function Page() {
   const closeCase = useCallback(() => setActiveCase(null), []);
   const finishLoading = useCallback(() => setLoading(false), []);
 
+  // El <title> y lang se renderizan en español desde el servidor; al cambiar
+  // de idioma hay que sincronizarlos para no dejar metadatos mezclados.
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title = COPY[lang].meta.title;
   }, [lang]);
 
   return (

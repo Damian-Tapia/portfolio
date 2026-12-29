@@ -21,8 +21,10 @@
   --shadow-md: 0 4px 12px rgba(31,26,21,0.08), 0 10px 30px rgba(31,26,21,0.06);
   --shadow-lg: 0 20px 60px rgba(31,26,21,0.18);
 
-  --max-w: 1200px;
-  --pad-x: clamp(20px, 5vw, 56px);
+  /* Se amplía en pantallas grandes sin estirar la línea de texto:
+     el ritmo editorial lo controla cada bloque con max-width en ch. */
+  --max-w: 1340px;
+  --pad-x: clamp(20px, 5vw, 64px);
 }
 
 * { box-sizing: border-box; }

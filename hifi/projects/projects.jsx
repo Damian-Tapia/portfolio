@@ -75,6 +75,7 @@ export const CASES = [
     motif: 'court',
     confidential: false,
     stack: ['Figma', 'Design System', 'WCAG', 'Dirección visual'],
+    stackEn: ['Figma', 'Design System', 'WCAG', 'Visual direction'],
     url: null,
     es: {
       kicker: 'Diseño de producto · Sistema de diseño',
@@ -175,6 +176,7 @@ export const CASES = [
     tier: 'secondary',
     image: '/images/Proline.webp',
     motif: null,
+    artNumberPatch: true, // el arte lleva un "01" impreso; se cubre con el N° real
     confidential: false,
     stack: ['React', 'TypeScript', 'PostHog', 'Redis', 'Storybook', 'Vitest'],
     url: 'https://m.proline.mx',
@@ -227,6 +229,7 @@ export const CASES = [
     tier: 'secondary',
     image: '/images/xcamp.webp',
     motif: null,
+    artNumberPatch: true, // el arte lleva un "01" impreso; se cubre con el N° real
     confidential: false,
     stack: ['Angular 17', 'TypeScript', 'SCSS', 'BEM', 'Figma'],
     url: 'https://xchange.eco',
@@ -270,5 +273,7 @@ export const CASES = [
 ];
 
 export const getCase = (slug) => CASES.find((c) => c.slug === slug);
+// El stack son nombres propios salvo algún término descriptivo; stackEn lo traduce.
+export const stackOf = (c, lang) => (lang === 'en' && c.stackEn ? c.stackEn : c.stack);
 export const primaryCases = () => CASES.filter((c) => c.tier === 'primary');
 export const secondaryCases = () => CASES.filter((c) => c.tier === 'secondary');

@@ -450,7 +450,7 @@ function About({ lang }) {
             <figure className="about-frame">
               <div className="about-img">
                 <Image
-                  src="/images/ofrenda-profile.png"
+                  src="/images/ofrenda-profile.jpg"
                   alt={a.portraitAlt}
                   fill
                   sizes="(max-width: 820px) 80vw, 340px"

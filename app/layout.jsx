@@ -29,7 +29,10 @@ const jetbrainsMono = JetBrains_Mono({
 const TITLE = 'Damian Tapia · Frontend Developer y UI/UX Designer';
 const DESCRIPTION =
   'Portfolio de Damian Tapia, Frontend Developer y UI/UX Designer en Ciudad de México. Casos en CRM financiero, sistemas de diseño, marketplaces y productos web con React, Vue, Angular y TypeScript.';
-const OG_ALT = 'Retrato de Damian Tapia en su portfolio con identidad visual de Día de Muertos.';
+// La imagen OG es una calavera de azúcar ilustrada, no un retrato:
+// el alt describe lo que realmente se ve.
+const OG_ALT =
+  'Calavera de azúcar con flores de cempasúchil sobre fondo hueso, identidad visual del portfolio de Damian Tapia.';
 
 export const metadata = {
   title: TITLE,
@@ -48,13 +51,13 @@ export const metadata = {
     siteName: SITE.name,
     locale: 'es_MX',
     type: 'website',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: OG_ALT }],
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: OG_ALT }],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: '/og-image.png', alt: OG_ALT }],
+    images: [{ url: '/og-image.jpg', alt: OG_ALT }],
   },
   robots: { index: true, follow: true },
   alternates: { canonical: SITE.url },

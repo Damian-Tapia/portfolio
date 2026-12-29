@@ -1,40 +1,40 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { Loader, Nav, Hero, About, Projects, Stack, Contact, Footer, FallingPetals } from '../hifi/sections.jsx';
-
-const TWEAKS = {
-  lang: 'es',
-  palette: 'tierra',
-  petals: false,
-  loaderMs: 2000,
-};
+import { useState, useEffect, useCallback } from 'react';
+import {
+  Loader, Nav, Hero, CasesPrimary, CasesSecondary, CaseModal,
+  Process, About, Skills, Contact, Footer,
+} from '../hifi/sections.jsx';
+import { COPY } from '../hifi/copy.jsx';
 
 export default function Page() {
-  const [lang, setLang] = useState(TWEAKS.lang);
-  const [palette, setPalette] = useState(TWEAKS.palette);
-  const [petals] = useState(TWEAKS.petals);
+  const [lang, setLang] = useState('es');
   const [loading, setLoading] = useState(true);
+  const [activeCase, setActiveCase] = useState(null);
+
+  const openCase = useCallback((slug) => setActiveCase(slug), []);
+  const closeCase = useCallback(() => setActiveCase(null), []);
+  const finishLoading = useCallback(() => setLoading(false), []);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-palette', palette);
     document.documentElement.lang = lang;
-  }, [palette, lang]);
+  }, [lang]);
 
   return (
     <>
-      {loading && (
-        <Loader onDone={() => setLoading(false)} durationMs={TWEAKS.loaderMs} lang={lang} />
-      )}
-      {petals && !loading && <FallingPetals on={petals} count={14} />}
-      <Nav lang={lang} setLang={setLang} palette={palette} setPalette={setPalette} />
-      <main>
+      {loading && <Loader onDone={finishLoading} lang={lang} />}
+      <a href="#contenido" className="skip-link">{COPY[lang].nav.skip}</a>
+      <Nav lang={lang} setLang={setLang} />
+      <main id="contenido">
         <Hero lang={lang} />
+        <CasesPrimary lang={lang} onOpen={openCase} />
+        <Process lang={lang} />
+        <CasesSecondary lang={lang} onOpen={openCase} />
         <About lang={lang} />
-        <Projects lang={lang} />
-        <Stack lang={lang} />
+        <Skills lang={lang} />
         <Contact lang={lang} />
       </main>
       <Footer lang={lang} />
+      {activeCase && <CaseModal slug={activeCase} lang={lang} onClose={closeCase} />}
     </>
   );
 }

@@ -1,11 +1,12 @@
 import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { SITE } from '../hifi/config.js';
 import '../hifi/tokens.css';
 import '../hifi/styles.css';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['300', '600', '700', '800', '900'],
+  weight: ['400', '600', '700', '800'],
   style: ['normal', 'italic'],
   variable: '--font-display',
   display: 'swap',
@@ -25,36 +26,66 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const TITLE = 'Damian Tapia · Frontend Developer y UI/UX Designer';
+const DESCRIPTION =
+  'Portfolio de Damian Tapia, Frontend Developer y UI/UX Designer en Ciudad de México. Casos en CRM financiero, sistemas de diseño, marketplaces y productos web con React, Vue, Angular y TypeScript.';
+const OG_ALT = 'Retrato de Damian Tapia en su portfolio con identidad visual de Día de Muertos.';
+
 export const metadata = {
-  title: 'Damian Tapia · Portafolio',
-  description: 'Full-stack developer con 2 años de experiencia. React, TypeScript, Node. CDMX, México.',
-  metadataBase: new URL('https://damian-dev.online'),
+  title: TITLE,
+  description: DESCRIPTION,
+  metadataBase: new URL(SITE.url),
+  keywords: [
+    'Frontend Developer', 'UI/UX Designer', 'Ciudad de México', 'CDMX',
+    'React', 'Vue 3', 'Angular', 'TypeScript', 'Next.js', 'Design Systems',
+  ],
+  authors: [{ name: SITE.name, url: SITE.url }],
+  creator: SITE.name,
   openGraph: {
-    title: 'Damian Tapia · Portafolio',
-    description: 'Full-stack developer con 2 años de experiencia. React, TypeScript, Node. CDMX, México.',
-    url: 'https://damian-dev.online',
-    siteName: 'Damian Tapia',
+    title: TITLE,
+    description: DESCRIPTION,
+    url: SITE.url,
+    siteName: SITE.name,
     locale: 'es_MX',
     type: 'website',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Damian Tapia · Portafolio' }],
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: OG_ALT }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Damian Tapia · Portafolio',
-    description: 'Full-stack developer con 2 años de experiencia. React, TypeScript, Node. CDMX, México.',
-    images: ['/og-image.png'],
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [{ url: '/og-image.png', alt: OG_ALT }],
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: 'https://damian-dev.online',
-  },
+  robots: { index: true, follow: true },
+  alternates: { canonical: SITE.url },
 };
 
 export const viewport = {
-  themeColor: '#c96442',
+  themeColor: '#1f1a15',
+};
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Damian Tapia',
+  alternateName: 'Manlio Damián Tapia',
+  jobTitle: 'Frontend Developer y UI/UX Designer',
+  url: SITE.url,
+  email: `mailto:${SITE.email}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Ciudad de México',
+    addressCountry: 'MX',
+  },
+  sameAs: [SITE.linkedin, SITE.github],
+  knowsAbout: [
+    'React', 'Vue 3', 'Angular', 'TypeScript', 'Next.js', 'NestJS',
+    'Prisma', 'PostgreSQL', 'Design Systems', 'UI/UX Design', 'Accesibilidad WCAG',
+  ],
+  knowsLanguage: [
+    { '@type': 'Language', name: 'Español' },
+    { '@type': 'Language', name: 'Inglés' },
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -62,6 +93,10 @@ export default function RootLayout({ children }) {
     <html lang="es">
       <body className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
         {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        />
         <SpeedInsights />
       </body>
     </html>

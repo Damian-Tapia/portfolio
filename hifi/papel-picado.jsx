@@ -248,20 +248,24 @@ function Garland({ pieces, style = {}, staticSway = false }) {
     return () => ro.disconnect();
   }, []);
 
-  const count = pieces.length;
-  const pieceW = w ? Math.min(150, Math.max(88, (w - 40) / count - 10)) : 100;
+  // En pantallas angostas se recortan piezas en vez de desbordar el viewport:
+  // 7 piezas con un ancho mínimo de 88px sumaban 616px en un móvil de 390px.
+  const maxFit = w ? Math.max(3, Math.floor((w - 24) / 64)) : pieces.length;
+  const visible = pieces.slice(0, Math.min(pieces.length, maxFit));
+  const count = visible.length;
+  const pieceW = w ? Math.min(118, Math.max(56, (w - 24) / count - 8)) : 100;
   const pieceH = pieceW * 0.78;
   const uid = React.useId().replace(/:/g, '');
 
   return (
-    <div ref={ref} className="pp-garland" style={{ position: 'relative', width: '100%', minHeight: pieceH + 30, ...style }}>
+    <div ref={ref} className="pp-garland" style={{ position: 'relative', width: '100%', minHeight: pieceH + 30, overflow: 'hidden', ...style }}>
       {w > 0 && (
         <>
           <svg width="100%" height="18" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }} preserveAspectRatio="none" aria-hidden="true" focusable="false">
             <path d={`M 0 4 Q ${w / 2} 16, ${w} 4`} stroke="var(--c-tinta)" strokeWidth="0.8" fill="none" opacity="0.4"/>
           </svg>
           <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-start', paddingTop: 8, width: '100%' }}>
-            {pieces.map((p, i) => (
+            {visible.map((p, i) => (
               <div key={i} className={`pp-sway pp-sway-${i % 4}`} style={{
                 transformOrigin: 'top center',
                 animationDelay: `${i * 0.15}s`,
@@ -278,39 +282,29 @@ function Garland({ pieces, style = {}, staticSway = false }) {
 }
 
 function Cempasuchil({ size = 40, style = {}, petalColor = 'var(--c-ocre)', coreColor = 'var(--c-oxido)' }) {
-  const petals = 14;
+  // Los pétalos se separan a propósito: con 14 elipses de rx 5 sobre un radio
+  // de 14 se solapaban por completo y la flor se veía como un círculo liso.
+  const ring = (count, radius, rx, ry, offsetDeg, fill, opacity) =>
+    [...Array(count)].map((_, i) => {
+      const a = (i / count) * 360 + offsetDeg;
+      const rad = (a * Math.PI) / 180;
+      const cx = Math.cos(rad) * radius;
+      const cy = Math.sin(rad) * radius;
+      return (
+        <ellipse
+          key={`${radius}-${i}`}
+          cx={cx} cy={cy} rx={rx} ry={ry}
+          fill={fill} opacity={opacity}
+          transform={`rotate(${a + 90} ${cx} ${cy})`}
+        />
+      );
+    });
+
   return (
     <svg width={size} height={size} viewBox="-24 -24 48 48" style={{ display: 'inline-block', ...style }} aria-hidden="true" focusable="false">
-      {[...Array(petals)].map((_, i) => {
-        const a = (i / petals) * 360;
-        const rad = a * Math.PI / 180;
-        return (
-          <ellipse
-            key={`outer-${i}`}
-            cx={Math.cos(rad) * 14}
-            cy={Math.sin(rad) * 14}
-            rx="5" ry="8"
-            fill={petalColor}
-            opacity="0.92"
-            transform={`rotate(${a} ${Math.cos(rad) * 14} ${Math.sin(rad) * 14})`}
-          />
-        );
-      })}
-      {[...Array(10)].map((_, i) => {
-        const a = (i / 10) * 360 + 18;
-        const rad = a * Math.PI / 180;
-        return (
-          <ellipse
-            key={`inner-${i}`}
-            cx={Math.cos(rad) * 7}
-            cy={Math.sin(rad) * 7}
-            rx="3.5" ry="5.5"
-            fill={petalColor}
-            transform={`rotate(${a} ${Math.cos(rad) * 7} ${Math.sin(rad) * 7})`}
-          />
-        );
-      })}
-      <circle cx="0" cy="0" r="4" fill={coreColor}/>
+      {ring(12, 15, 3.1, 7, 0, petalColor, 0.95)}
+      {ring(8, 8, 2.4, 5, 22, petalColor, 1)}
+      <circle cx="0" cy="0" r="3.6" fill={coreColor} />
     </svg>
   );
 }

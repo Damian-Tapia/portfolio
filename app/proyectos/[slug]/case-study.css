@@ -1,170 +1,76 @@
-/* Case study page — reuses tokens from tokens.css */
+/* Caso de estudio — reutiliza los tokens de tokens.css */
 
-.cs-root {
-  min-height: 100vh;
-  background: var(--c-hueso);
-  color: var(--c-tinta);
-}
+.cs-root { min-height: 100vh; background: var(--c-hueso); color: var(--c-tinta); }
 
 /* Nav */
 .cs-nav {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 16px var(--pad-x);
-  background: var(--c-hueso);
-  border-bottom: 1px solid rgba(58,46,36,.1);
+  background: color-mix(in oklab, var(--c-hueso) 96%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--c-tinta) 12%, transparent);
 }
-
-.cs-back {
-  color: var(--c-terracota);
-  text-decoration: none;
-  font-size: .85rem;
-  letter-spacing: .04em;
-  transition: opacity .15s;
-}
-.cs-back:hover { opacity: .7; }
-
-.cs-nav-tag {
-  font-size: .78rem;
-  color: var(--c-tinta);
-  opacity: .55;
-  letter-spacing: .04em;
-}
+.cs-back { color: var(--c-oxido); text-decoration: none; font-size: 13px; letter-spacing: .5px; border-bottom: 1px solid currentColor; }
+.cs-back:hover { color: var(--c-negro); }
+.cs-nav-tag { font-size: 11px; color: var(--c-oxido); letter-spacing: 1.6px; text-transform: uppercase; text-align: right; }
 
 /* Hero */
 .cs-hero {
-  max-width: var(--max-w);
-  margin: 0 auto;
-  padding: 72px var(--pad-x) 56px;
-  border-bottom: 1px solid rgba(58,46,36,.08);
+  max-width: 900px; margin: 0 auto;
+  padding: clamp(40px, 7vw, 76px) var(--pad-x) clamp(24px, 4vw, 36px);
 }
-
-.cs-icon {
-  font-size: 3.5rem;
-  line-height: 1;
-  margin-bottom: 20px;
-}
-
-.cs-num {
-  font-size: .8rem;
-  letter-spacing: .08em;
-  color: var(--c-terracota);
-  margin-bottom: 10px;
-}
-
+.cs-num { font-size: 11.5px; letter-spacing: 2px; color: var(--c-oxido); text-transform: uppercase; margin: 0 0 14px; }
 .cs-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 4rem);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--c-negro);
-  margin: 0 0 10px;
+  font-family: var(--font-display); font-weight: 800; font-style: italic;
+  font-size: clamp(36px, 7vw, 68px); line-height: 1; letter-spacing: -.03em;
+  color: var(--c-negro); margin: 0 0 16px;
 }
+.cs-subtitle { font-family: var(--font-display); font-size: clamp(18px, 2.2vw, 24px); line-height: 1.35; color: var(--c-negro); margin: 0 0 22px; max-width: 40ch; }
+.cs-chips { margin: 0; }
 
-.cs-subtitle {
-  font-size: .85rem;
-  letter-spacing: .04em;
-  color: var(--c-tinta);
-  opacity: .6;
-  margin-bottom: 24px;
+/* Visual */
+.cs-visual {
+  position: relative; max-width: 900px; margin: 0 auto clamp(28px, 4vw, 48px);
+  aspect-ratio: 16 / 9;
+  background: color-mix(in oklab, var(--c-hueso-warm) 80%, var(--c-hueso));
+  border: 1px solid color-mix(in oklab, var(--c-negro) 14%, transparent);
+  overflow: hidden;
 }
+@media (max-width: 960px) { .cs-visual { margin-left: var(--pad-x); margin-right: var(--pad-x); } }
 
-.cs-chips {
-  margin-bottom: 32px;
-}
-
-.cs-kpi {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  background: var(--c-terracota);
-  color: var(--c-hueso);
-  padding: 14px 20px;
-  border-radius: var(--radius);
-}
-.cs-kpi .kpi-val {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1;
-}
-.cs-kpi .kpi-label {
-  font-size: .72rem;
-  letter-spacing: .06em;
-  opacity: .85;
-}
-
-/* Body */
-.cs-body {
-  max-width: var(--max-w);
-  margin: 0 auto;
-  padding: 64px var(--pad-x) 80px;
-  display: flex;
-  flex-direction: column;
-  gap: 56px;
-}
-
-.cs-section {
-  border-top: 1px solid rgba(58,46,36,.12);
-  padding-top: 40px;
-}
-
+/* Cuerpo */
+.cs-body { max-width: 760px; margin: 0 auto; padding: 0 var(--pad-x) clamp(48px, 7vw, 80px); }
+.cs-section { margin-bottom: clamp(32px, 5vw, 48px); }
 .cs-section-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
-  font-weight: 600;
-  color: var(--c-negro);
-  margin: 0 0 20px;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2;
+  color: var(--c-negro); margin: 0 0 14px;
 }
+.cs-section-num { color: var(--c-oxido); font-size: 13px; font-weight: 400; letter-spacing: 1px; }
+.cs-p { font-size: 16px; line-height: 1.7; margin: 0; color: var(--c-tinta); }
+.cs-lead { font-family: var(--font-display); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; color: var(--c-negro); }
+.cs-result { font-family: var(--font-display); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; color: var(--c-negro); }
+.cs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cs-list li { position: relative; padding-left: 20px; font-size: 15.5px; line-height: 1.65; }
+.cs-list li::before { content: '→'; position: absolute; left: 0; color: var(--c-oxido); font-size: 13px; }
 
-.cs-section-num {
-  font-family: var(--font-mono);
-  font-size: .78rem;
-  color: var(--c-terracota);
-  letter-spacing: .06em;
+.cs-note {
+  padding: 16px 18px; margin: 0 0 clamp(32px, 5vw, 48px);
+  background: color-mix(in oklab, var(--c-hueso-warm) 70%, var(--c-hueso));
+  border-left: 2px solid var(--c-oxido);
 }
+.cs-note-title { font-size: 10.5px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--c-oxido); margin: 0 0 6px; }
+.cs-note p:last-child { margin: 0; font-size: 14px; line-height: 1.6; }
 
-.cs-p {
-  font-size: 1.05rem;
-  line-height: 1.75;
-  color: var(--c-tinta);
-  max-width: 68ch;
-  margin: 0;
-}
-
-.cs-placeholder {
-  opacity: .45;
-  font-style: italic;
-}
+.cs-links { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.cs-link { color: var(--c-oxido); text-decoration: none; font-size: 13.5px; letter-spacing: .5px; border-bottom: 1px solid currentColor; }
+.cs-link:hover { color: var(--c-negro); }
+.cs-link-note { font-size: 12px; color: var(--c-tinta); }
 
 /* Footer */
 .cs-footer {
-  border-top: 1px solid rgba(58,46,36,.1);
-  max-width: var(--max-w);
-  margin: 0 auto;
-  padding: 32px var(--pad-x) 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  max-width: 900px; margin: 0 auto; padding: 28px var(--pad-x) 48px;
+  border-top: 1px solid color-mix(in oklab, var(--c-tinta) 12%, transparent);
 }
-
-.cs-footer-copy {
-  font-size: .78rem;
-  letter-spacing: .04em;
-  opacity: .4;
-}
-
-/* Loteria card "ver caso" button */
-.loteria-case-btn {
-  display: inline-block;
-  margin-top: 14px;
-  font-size: .78rem;
-}
+.cs-footer-copy { font-size: 11.5px; color: var(--c-oxido); letter-spacing: .8px; }

@@ -1,102 +1,113 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { CASES, getCase } from '../../../hifi/projects/projects.jsx';
+import { CaseMotif } from '../../../hifi/motifs.jsx';
 import { COPY } from '../../../hifi/copy.jsx';
+import { SITE } from '../../../hifi/config.js';
 import './case-study.css';
 
 export function generateStaticParams() {
-  return COPY.es.projects.cards.map(c => ({ slug: c.slug }));
+  return CASES.map((c) => ({ slug: c.slug }));
 }
 
 export function generateMetadata({ params }) {
-  const card = COPY.es.projects.cards.find(c => c.slug === params.slug);
-  if (!card) return {};
-  return { title: `${card.name} · Caso de estudio · Damian Tapia` };
+  const c = getCase(params.slug);
+  if (!c) return {};
+  const l = c.es;
+  return {
+    title: `${l.name} · Caso de estudio · Damian Tapia`,
+    description: l.subtitle,
+    alternates: { canonical: `${SITE.url}/proyectos/${c.slug}` },
+    openGraph: {
+      title: `${l.name} · Caso de estudio · Damian Tapia`,
+      description: l.subtitle,
+      url: `${SITE.url}/proyectos/${c.slug}`,
+      type: 'article',
+    },
+  };
 }
 
 export default function CaseStudyPage({ params }) {
-  const card = COPY.es.projects.cards.find(c => c.slug === params.slug);
-  if (!card) notFound();
+  const c = getCase(params.slug);
+  if (!c) notFound();
+
+  const l = c.es;
+  const t = COPY.es.cases;
 
   return (
     <div className="cs-root">
-      {/* Nav */}
-      <nav className="cs-nav">
-        <Link href="/#obra" className="cs-back mono">← volver</Link>
-        <span className="cs-nav-tag mono">{card.tag}</span>
+      <nav className="cs-nav" aria-label="Migas de pan">
+        <Link href="/#casos" className="cs-back mono">← Volver a casos</Link>
+        <span className="cs-nav-tag mono">{l.kicker}</span>
       </nav>
 
-      {/* Hero */}
       <header className="cs-hero">
-        <div className="cs-icon">{card.icon}</div>
-        <div className="cs-num mono">N° {card.num}</div>
-        <h1 className="cs-title">{card.name}</h1>
-        <div className="cs-subtitle mono">{card.tag} · {card.year}</div>
-        <div className="stack-chips cs-chips">
-          {card.stack.map(s => <span key={s} className="chip mono">{s}</span>)}
-        </div>
-        {card.meta && (
-          <div className="cs-kpi">
-            <div className="kpi-val">{card.meta}</div>
-            <div className="kpi-label mono">impacto medido</div>
-          </div>
-        )}
+        <p className="cs-num mono">N° {c.num} · {l.year}</p>
+        <h1 className="cs-title">{l.name}</h1>
+        <p className="cs-subtitle">{l.subtitle}</p>
+        <ul className="stack-chips cs-chips" aria-label={t.stack}>
+          {c.stack.map((s) => <li key={s} className="chip mono">{s}</li>)}
+        </ul>
       </header>
 
-      {/* Body */}
+      {(c.image || c.motif) && (
+        <div className="cs-visual">
+          {c.image
+            ? <Image src={c.image} alt={`${l.name} — ${l.subtitle}`} fill sizes="(max-width: 900px) 100vw, 900px" style={{ objectFit: 'contain' }} />
+            : <CaseMotif motif={c.motif} title={`${l.name} — ${l.kicker}`} />}
+        </div>
+      )}
+
       <main className="cs-body">
-
         <section className="cs-section">
-          <h2 className="cs-section-title">
-            <span className="cs-section-num mono">01 —</span> Descripción
-          </h2>
-          <p className="cs-p">{card.blurb}</p>
+          <h2 className="cs-section-title"><span className="cs-section-num mono">01 —</span> Resumen</h2>
+          <p className="cs-p cs-lead">{l.blurb}</p>
         </section>
 
         <section className="cs-section">
-          <h2 className="cs-section-title">
-            <span className="cs-section-num mono">02 —</span> Rol y contexto
-          </h2>
-          <p className="cs-p cs-placeholder">
-            {/* ✏️ Agrega aquí tu descripción del rol, el equipo, el cliente y el contexto del proyecto. */}
-            Escribe aquí tu descripción del rol, el equipo, el cliente y el contexto del proyecto.
-          </p>
+          <h2 className="cs-section-title"><span className="cs-section-num mono">02 —</span> {t.problem}</h2>
+          <p className="cs-p">{l.problem}</p>
         </section>
 
         <section className="cs-section">
-          <h2 className="cs-section-title">
-            <span className="cs-section-num mono">03 —</span> Desafíos
-          </h2>
-          <p className="cs-p cs-placeholder">
-            {/* ✏️ Describe los principales retos técnicos o de diseño que enfrentaste. */}
-            Describe los principales retos técnicos o de diseño que enfrentaste.
-          </p>
+          <h2 className="cs-section-title"><span className="cs-section-num mono">03 —</span> {t.role}</h2>
+          <p className="cs-p">{l.role}</p>
         </section>
 
         <section className="cs-section">
-          <h2 className="cs-section-title">
-            <span className="cs-section-num mono">04 —</span> Decisiones clave
-          </h2>
-          <p className="cs-p cs-placeholder">
-            {/* ✏️ Explica las decisiones de arquitectura, diseño o tecnología más importantes. */}
-            Explica las decisiones de arquitectura, diseño o tecnología más importantes.
-          </p>
+          <h2 className="cs-section-title"><span className="cs-section-num mono">04 —</span> {t.did}</h2>
+          <ul className="cs-list">
+            {l.did.map((d) => <li key={d}>{d}</li>)}
+          </ul>
         </section>
 
         <section className="cs-section">
-          <h2 className="cs-section-title">
-            <span className="cs-section-num mono">05 —</span> Resultados
-          </h2>
-          <p className="cs-p cs-placeholder">
-            {/* ✏️ Comparte métricas, feedback del cliente o impacto medible. */}
-            Comparte métricas, feedback del cliente o impacto medible.
-          </p>
+          <h2 className="cs-section-title"><span className="cs-section-num mono">05 —</span> {t.result}</h2>
+          <p className="cs-p cs-result">{l.result}</p>
         </section>
 
+        {l.note && (
+          <aside className="cs-note">
+            <p className="cs-note-title mono">{t.confidential}</p>
+            <p>{l.note}</p>
+          </aside>
+        )}
+
+        {(c.url || c.playStore) && (
+          <section className="cs-section cs-links">
+            {c.url && (
+              <a href={c.url} target="_blank" rel="noopener noreferrer" className="cs-link mono">
+                {t.visit} <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {c.playStore && <span className="cs-link-note mono">{t.playStore}</span>}
+          </section>
+        )}
       </main>
 
-      {/* Footer */}
       <footer className="cs-footer">
-        <Link href="/#obra" className="btn btn-ghost cs-footer-back">← volver a proyectos</Link>
+        <Link href="/#casos" className="btn btn-ghost">← Volver a casos</Link>
         <span className="mono cs-footer-copy">© {new Date().getFullYear()} Damian Tapia</span>
       </footer>
     </div>

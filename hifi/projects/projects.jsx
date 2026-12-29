@@ -1,513 +1,274 @@
-export const TEXT = {
-  es: {
-    projects: {
-      proline: {
-        slug: 'proline',
-        descripcion:
-          'Proline es una plataforma de comunidades deportivas construida alrededor de un loop de gamificación: los fans completan misiones diarias, acumulan puntos y compiten por su pasión. No es una red social tradicional — es un sistema de recompensas para aficionados reales.',
-        rolYContexto: {
-          rol: 'Frontend Developer & UI/UX Designer',
-          periodo: '2025 – presente',
-          resumen:
-            'Entré al proyecto con ownership total: desde la definición visual en Figma hasta la implementación en Next.js. Sin hand-off, sin intermediarios — diseño y código bajo la misma responsabilidad.',
-        },
-        desafios: [
-          {
-            titulo: 'Cero sistema de diseño heredado',
-            descripcion:
-              'El producto no tenía tokens, componentes base ni convenciones de estilo establecidas. Todo tenía que construirse desde cero sin bloquear el desarrollo de features.',
-          },
-          {
-            titulo: 'Deuda técnica en estilos',
-            descripcion:
-              'La base de CSS existente era inconsistente y difícil de escalar. Migrar a SCSS/BEM sin romper lo ya construido requirió una estrategia incremental y cuidadosa.',
-          },
-          {
-            titulo: 'Next.js 15 Server / Client Components',
-            descripcion:
-              'Una incompatibilidad crítica entre Server y Client Components en CommunityPage generaba errores de hidratación en producción que eran difíciles de reproducir localmente.',
-          },
-          {
-            titulo: 'Datos multi-deporte sin API unificada',
-            descripcion:
-              'El producto consume datos de múltiples deportes desde fuentes distintas. Sin una capa de abstracción, cada módulo tenía lógica de integración dispersa y frágil.',
-          },
-          {
-            titulo: 'Validación de producto con métricas reales',
-            descripcion:
-              'El equipo necesitaba tomar decisiones de producto basadas en comportamiento real de usuarios, sin herramientas de analytics ni A/B testing configuradas.',
-          },
-        ],
-        decisionesClaveYResultados: [
-          {
-            decision: 'Design system desde tokens',
-            detalle:
-              'Establecí los fundamentos del sistema de diseño de Proline desde cero: tokens de color (--PlPrimary #00A1E1, --PlAccent #FFAA00), tipografía, espaciado y variantes de componente documentadas en Figma y Storybook.',
-            resultado:
-              'Base consistente que permitió escalar a 40+ componentes reutilizables sin regresiones visuales entre módulos.',
-          },
-          {
-            decision: 'Atomic Design + Storybook como contrato visual',
-            detalle:
-              'Adopté Atomic Design para estructurar la librería de componentes y Storybook como entorno de documentación y testing visual aislado del resto de la app.',
-            resultado:
-              'Reducción de ~18 hrs de desarrollo por sprint al eliminar revisiones manuales de regresión visual y facilitar onboarding de nuevos componentes.',
-          },
-          {
-            decision: 'Patrón BFF con React Query',
-            detalle:
-              'Diseñé una capa Backend for Frontend con React Query para centralizar el fetching, caching y sincronización de datos, sacando esa lógica de los componentes.',
-            resultado:
-              'Vistas con alta frecuencia de actualización sin re-renders innecesarios y una capa de datos predecible y testeable.',
-          },
-          {
-            decision: 'SportsDataService como abstracción multi-fuente',
-            detalle:
-              'Construí un servicio centralizado que normaliza datos de distintas APIs deportivas antes de exponerlos al frontend, independientemente del deporte o la fuente.',
-            resultado:
-              'Integración de nuevos deportes sin tocar la lógica de los componentes — el contrato de datos es siempre el mismo.',
-          },
-          {
-            decision: 'Migración de GrowthBook a PostHog',
-            detalle:
-              'Evalué las limitaciones de GrowthBook para el volumen y los casos de uso de Proline y lideré la migración a PostHog, integrando analytics y A/B testing en una sola herramienta.',
-            resultado:
-              'El equipo de producto ganó visibilidad real del comportamiento de usuarios y la capacidad de lanzar experimentos sin depender de desarrollo para la configuración.',
-          },
-          {
-            decision: 'Git worktrees para desarrollo paralelo',
-            detalle:
-              'Adopté Git worktrees para trabajar en múltiples branches simultáneamente sin cambiar de contexto en el mismo directorio de trabajo.',
-            resultado:
-              'Eliminación de conflictos de estado entre features en curso y ciclos de review más rápidos al poder comparar implementaciones en paralelo.',
-          },
-        ],
-        url: 'https://m.proline.mx',
-        playStore: true,
-      },
+// Casos de estudio. Fuente única de verdad: la tarjeta de la home,
+// el modal y la ruta /proyectos/[slug] leen de aquí.
+//
+// tier: 'primary'   → casos principales (tarjeta editorial grande)
+//       'secondary' → casos de respaldo (tarjeta lotería compacta)
+// motif: patrón abstracto usado cuando no hay imagen aprobada.
 
-      xcamp: {
-        slug: 'xcamp',
-        descripcion:
-          'Xcamp es una plataforma colaborativa de gestión de activos para el ecosistema startup. Conecta founders, inversores, mentores y colaboradores en un espacio digital compartido, usando IA y blockchain para rastrear contribuciones, asignar valor y escalar proyectos desde la ideación hasta el crecimiento. El producto ya estaba en producción con una base de usuarios activa cuando entré al proyecto.',
-        rolYContexto: {
-          rol: 'Frontend Angular Developer & UI/UX Designer',
-          periodo: '2025',
-          resumen:
-            'Llegué a un codebase Angular 17 existente con deuda técnica visual, inconsistencias responsivas y sin convenciones claras de componentes. El reto no era construir desde cero — era mejorar sin romper los flujos críticos de incorporación de proyectos y seguimiento de startups que stakeholders activos ya utilizaban.',
-        },
-        desafios: [
-          {
-            titulo: 'Codebase sin convenciones establecidas',
-            descripcion:
-              'Los componentes existentes tenían lógica duplicada, estilos en línea mezclados con SCSS y nomenclatura inconsistente, lo que dificultaba entender el alcance de cualquier cambio.',
-          },
-          {
-            titulo: 'Sin responsividad en flujos críticos de gestión',
-            descripcion:
-              'Los flujos multi-paso de creación de proyectos, asignación de valor y seguimiento de KPIs no funcionaban correctamente en mobile ni tablet — precisamente los flujos que founders e inversores usan para monitorear el estado de sus startups.',
-          },
-          {
-            titulo: 'Diseño y desarrollo desconectados',
-            descripcion:
-              'No existían flujos documentados en Figma. Los cambios se implementaban directamente sobre el código, generando desalineación entre lo que el diseño esperaba y lo que se entregaba.',
-          },
-        ],
-        decisionesClaveYResultados: [
-          {
-            decision: 'Auditoría de componentes antes de tocar código',
-            detalle:
-              'Antes de modificar nada, mapeé los 30+ componentes existentes para identificar duplicación de lógica, inconsistencias visuales y dependencias ocultas.',
-            resultado:
-              'Un plan de refactor con prioridades claras que evitó romper funcionalidad en producción y redujo un 40% la duplicación de código CSS.',
-          },
-          {
-            decision: 'Definir flujos en Figma antes de implementar',
-            detalle:
-              'Establecí el proceso de documentar 8+ flujos end-to-end en Figma antes de escribir una línea de código, creando un contrato visual entre diseño y desarrollo.',
-            resultado:
-              'Reducción de iteraciones de revisión y alineación clara de expectativas, acelerando la entrega de cada flujo.',
-          },
-          {
-            decision: 'Migración responsiva progresiva con SCSS/BEM',
-            detalle:
-              'Refactoricé estilos clave adoptando SCSS con BEM como convención, y migré los flujos multi-paso críticos a diseño responsivo mobile-first sin afectar la experiencia desktop.',
-            resultado:
-              'Flujos principales funcionando correctamente en todos los breakpoints y una base de estilos que el equipo adoptó como estándar para nuevos desarrollos.',
-          },
-          {
-            decision: 'Creación de ~15 componentes nuevos alineados al design system',
-            detalle:
-              'Construí componentes nuevos siguiendo las convenciones establecidas, documentando su API y casos de uso para reducir la curva de adopción del equipo.',
-            resultado:
-              'Consistencia visual y funcional entre módulos nuevos y existentes, con componentes que el equipo pudo reutilizar sin modificaciones.',
-          },
-        ],
-        url: 'https://xchange.eco',
-      },
-
-      freelance: {
-        label: 'proyectos freelance',
-        clinica: {
-          slug: 'clinica-pos',
-          descripcion:
-            'App de gestión integral para una clínica de medicina funcional en CDMX. El cliente operaba completamente en papel: expedientes físicos, cobros manuales y sin trazabilidad de inventario.',
-          rolYContexto: {
-            rol: 'Fullstack Developer (freelance)',
-            periodo: '2023 – 2024',
-            resumen:
-              'Fui el único desarrollador del proyecto, responsable de la arquitectura, el diseño, el desarrollo y el despliegue. El cliente no tenía experiencia técnica, así que también gestioné la definición de requerimientos y el proceso de adopción.',
-          },
-          desafios: [
-            {
-              titulo: 'Requerimientos ambiguos y cambiantes',
-              descripcion:
-                'El cliente no sabía con precisión qué necesitaba hasta que veía algo funcionando. Los requerimientos evolucionaban constantemente durante el desarrollo.',
-            },
-            {
-              titulo: 'Datos médicos sensibles',
-              descripcion:
-                'La app maneja expedientes clínicos de pacientes reales. El control de acceso y la integridad de los datos no podían ser un afterthought — tenían que estar resueltos desde el diseño.',
-            },
-            {
-              titulo: 'POS con lógica de cobro compleja',
-              descripcion:
-                'Los cobros incluían pagos parciales, saldos pendientes entre consultas y mezcla de productos con servicios. Una lógica incorrecta impactaba directamente en los ingresos del cliente.',
-            },
-          ],
-          decisionesClaveYResultados: [
-            {
-              decision: 'Stack MERN con arquitectura por módulos',
-              detalle:
-                'Elegí MongoDB por la flexibilidad del esquema para expedientes clínicos — la estructura de cada paciente variaba según tratamiento. Separé la app en módulos independientes (expedientes, POS, inventario, cobros) para poder entregar valor incremental.',
-              resultado:
-                'Sistema en producción con 4 módulos funcionales, 200+ pacientes registrados y adopción real por parte del equipo de la clínica.',
-            },
-            {
-              decision: 'RBAC con JWT desde el inicio',
-              detalle:
-                'Implementé control de acceso por roles (médico, recepcionista, admin) usando JWT antes de construir cualquier módulo, para no tener que retrofitear permisos en un sistema ya construido.',
-              resultado:
-                'Datos de pacientes protegidos por rol desde el primer día. Cero incidentes de acceso no autorizado durante el periodo de adopción.',
-            },
-            {
-              decision: 'Sincronización en tiempo real entre POS e inventario',
-              detalle:
-                'Diseñé el flujo de venta para que cada ticket actualice el inventario de forma síncrona antes de confirmar la transacción, evitando inconsistencias de stock.',
-              resultado:
-                'Sincronización de tickets menor a 100ms con stock siempre consistente, eliminando discrepancias entre lo vendido y lo disponible.',
-            },
-          ],
-        },
-
-        coLabora: {
-          slug: 'co-labora',
-          descripcion:
-            'Plataforma de descubrimiento y renta de espacios de coworking. Los anfitriones publican sus espacios y los usuarios los encuentran, reservan y pagan directamente en la plataforma.',
-          rolYContexto: {
-            rol: 'Fullstack Developer (freelance)',
-            periodo: '2023 – 2024',
-            resumen:
-              'Llevé el proyecto completo de Figma a producción como único desarrollador. Tomé decisiones de arquitectura, integré servicios de terceros y gestioné el despliegue.',
-          },
-          desafios: [
-            {
-              titulo: 'Múltiples integraciones de terceros críticas',
-              descripcion:
-                'Google Maps, Stripe y SendGrid tenían que funcionar de forma confiable y coordinada. Un fallo en cualquiera de ellas rompía flujos centrales del producto.',
-            },
-            {
-              titulo: 'Gestión de imágenes a escala',
-              descripcion:
-                'Los anfitriones suben múltiples fotos por espacio. Sin optimización, el tiempo de carga y el costo de almacenamiento escalarían rápidamente.',
-            },
-            {
-              titulo: 'Flujo de reserva con estados complejos',
-              descripcion:
-                'Una reserva pasa por múltiples estados (disponible, pendiente, confirmada, cancelada) con lógica de negocio diferente en cada uno y notificaciones asociadas.',
-            },
-          ],
-          decisionesClaveYResultados: [
-            {
-              decision: 'AWS S3 + Sharp para imágenes',
-              detalle:
-                'Implementé un pipeline de carga que redimensiona automáticamente las imágenes con Sharp antes de subirlas a S3, generando variantes optimizadas para distintos contextos de visualización.',
-              resultado:
-                'Tiempos de carga reducidos significativamente y costo de almacenamiento controlado desde el primer usuario.',
-            },
-            {
-              decision: 'Stripe con manejo explícito de estados de pago',
-              detalle:
-                'Implementé el flujo de Stripe manejando explícitamente cada estado posible (succeeded, failed, requires_action) con feedback claro al usuario y actualización automática del estado de reserva.',
-              resultado:
-                'Cero reservas confirmadas con pago fallido. Flujo de checkout robusto con recuperación automática de errores transitorios.',
-            },
-            {
-              decision: 'SendGrid para notificaciones transaccionales',
-              detalle:
-                'Configuré notificaciones automáticas en cada cambio de estado de reserva: confirmación, recordatorio 24 hrs antes, cancelación y solicitud de reseña post-estancia.',
-              resultado:
-                'Comunicación automatizada entre anfitriones y usuarios sin intervención manual, reduciendo fricciones del proceso de reserva.',
-            },
-          ],
-        },
-      },
+export const CASES = [
+  {
+    slug: 'ketoro',
+    num: '01',
+    tier: 'primary',
+    image: null,
+    motif: 'ledger',
+    confidential: true,
+    stack: ['Vue 3', 'TypeScript', 'Vuetify', 'Pinia', 'REST APIs'],
+    url: null,
+    es: {
+      kicker: 'Producto en producción · CRM financiero',
+      name: 'Ketoro Digital',
+      subtitle: 'Frontend del flujo financiero de un CRM de venta de vuelos.',
+      year: '2025 – presente',
+      blurb:
+        'Trabajo en cotización, facturación CFDI, cobranza y pago a proveedores con Vue 3, TypeScript, Vuetify y Pinia. Mi trabajo cruza interfaz, reglas fiscales, estados complejos, auditoría de módulos y documentación para el equipo.',
+      problem:
+        'El flujo financiero tenía reglas fiscales y estados que debían coincidir entre cotización, emisión, cobro y pago. Un error de cálculo o de estado no era solo visual. Podía afectar documentos, saldos y decisiones operativas.',
+      role:
+        'Frontend Developer. Dueño de pantallas y flujos del área financiera, en colaboración con backend, producto y operación.',
+      did: [
+        'Construí flujos de facturación para pagos completos y anticipos con prorrateo a nivel centavo.',
+        'Trabajé timbrado CFDI-G y CFDI-P con protección contra doble timbrado y manejo seguro de errores del PAC.',
+        'Corregí cálculos de IVA y validé el comportamiento con 12 vectores de prueba y registros reales.',
+        'Audité el módulo de facturación y documenté 72 riesgos, 23 preguntas abiertas y una ruta de mejora priorizada.',
+        'Llevé a producción Cobranza fases 1 y 2 para registro, validación y rechazo de pagos individuales y múltiples.',
+        'Moví Pago a Proveedores desde un prototipo con datos simulados hacia la API real con mapeadores tipados y estados derivados.',
+        'Encontré la causa raíz de un error de selector de fecha que afectaba más de 39 pantallas.',
+      ],
+      result:
+        'Un flujo financiero más trazable, con reglas explícitas, estados consistentes y documentación que permite discutir riesgos antes de que se vuelvan errores en producción.',
+      note:
+        'Caso descrito a nivel de proceso y responsabilidad. No se muestran datos internos ni pantallas sensibles.',
+    },
+    en: {
+      kicker: 'Shipped product · Financial CRM',
+      name: 'Ketoro Digital',
+      subtitle: 'Frontend for the financial flow of a flight-sales CRM.',
+      year: '2025 – present',
+      blurb:
+        'I work on quoting, CFDI invoicing, collections and supplier payments with Vue 3, TypeScript, Vuetify and Pinia. The work spans interface, tax rules, complex state, module audits and documentation for the team.',
+      problem:
+        'The financial flow carried tax rules and states that had to stay consistent across quoting, issuing, collecting and paying. A calculation or state error was not just visual. It could affect documents, balances and operational decisions.',
+      role:
+        'Frontend Developer. Owner of the finance area screens and flows, working alongside backend, product and operations.',
+      did: [
+        'Built invoicing flows for full payments and deposits, with prorating down to the cent.',
+        'Worked on CFDI-G and CFDI-P stamping with protection against double stamping and safe handling of PAC errors.',
+        'Fixed VAT calculations and validated the behaviour against 12 test vectors and real records.',
+        'Audited the invoicing module and documented 72 risks, 23 open questions and a prioritized improvement path.',
+        'Shipped Collections phases 1 and 2 to production: recording, validating and rejecting single and bulk payments.',
+        'Moved Supplier Payments from a mocked prototype onto the real API with typed mappers and derived state.',
+        'Found the root cause of a date-picker bug that affected more than 39 screens.',
+      ],
+      result:
+        'A more traceable financial flow, with explicit rules, consistent state and documentation that lets the team discuss risks before they become production errors.',
+      note:
+        'Described at the level of process and responsibility. No internal data or sensitive screens are shown.',
     },
   },
 
-  en: {
-    projects: {
-      proline: {
-        slug: 'proline',
-        description:
-          'Proline is a sports communities platform built around a gamification loop: fans complete daily missions, earn points and compete for their passion. It is not a traditional social network — it is a rewards system for real supporters.',
-        roleAndContext: {
-          role: 'Frontend Developer & UI/UX Designer',
-          period: '2025 – present',
-          summary:
-            'I joined the project with full ownership: from visual definition in Figma to implementation in Next.js. No hand-off, no intermediaries — design and code under the same responsibility.',
-        },
-        challenges: [
-          {
-            title: 'No inherited design system',
-            description:
-              'The product had no tokens, no base components and no established style conventions. Everything had to be built from scratch without blocking feature development.',
-          },
-          {
-            title: 'Technical debt in styles',
-            description:
-              'The existing CSS base was inconsistent and hard to scale. Migrating to SCSS/BEM without breaking what was already built required a careful, incremental strategy.',
-          },
-          {
-            title: 'Next.js 15 Server / Client Components',
-            description:
-              'A critical incompatibility between Server and Client Components in CommunityPage was causing hydration errors in production that were hard to reproduce locally.',
-          },
-          {
-            title: 'Multi-sport data with no unified API',
-            description:
-              'The product consumes data from multiple sports across different sources. Without an abstraction layer, each module had scattered and fragile integration logic.',
-          },
-          {
-            title: 'Product validation with real metrics',
-            description:
-              'The team needed to make product decisions based on real user behavior, with no analytics or A/B testing tools configured.',
-          },
-        ],
-        keyDecisionsAndResults: [
-          {
-            decision: 'Design system built from tokens',
-            detail:
-              'I established the foundations of Proline\'s design system from scratch: color tokens (--PlPrimary #00A1E1, --PlAccent #FFAA00), typography, spacing and component variants documented in Figma and Storybook.',
-            result:
-              'A consistent foundation that allowed scaling to 40+ reusable components without visual regressions across modules.',
-          },
-          {
-            decision: 'Atomic Design + Storybook as a visual contract',
-            detail:
-              'I adopted Atomic Design to structure the component library and Storybook as a documentation and visual testing environment isolated from the rest of the app.',
-            result:
-              'A reduction of ~18 dev hours per sprint by eliminating manual visual regression reviews and simplifying new component onboarding.',
-          },
-          {
-            decision: 'BFF pattern with React Query',
-            detail:
-              'I designed a Backend for Frontend layer with React Query to centralize data fetching, caching and synchronization, moving that logic out of the components.',
-            result:
-              'High-frequency update views with no unnecessary re-renders and a predictable, testable data layer.',
-          },
-          {
-            decision: 'SportsDataService as a multi-source abstraction',
-            detail:
-              'I built a centralized service that normalizes data from different sports APIs before exposing it to the frontend, regardless of sport or source.',
-            result:
-              'New sports can be integrated without touching component logic — the data contract is always the same.',
-          },
-          {
-            decision: 'Migration from GrowthBook to PostHog',
-            detail:
-              'I assessed GrowthBook\'s limitations for Proline\'s volume and use cases and led the migration to PostHog, consolidating analytics and A/B testing into a single tool.',
-            result:
-              'The product team gained real visibility into user behavior and the ability to launch experiments without depending on development for configuration.',
-          },
-          {
-            decision: 'Git worktrees for parallel development',
-            detail:
-              'I adopted Git worktrees to work on multiple branches simultaneously without switching context in the same working directory.',
-            result:
-              'Eliminated state conflicts between in-progress features and faster review cycles by being able to compare implementations in parallel.',
-          },
-        ],
-        url: 'https://m.proline.mx',
-        playStore: true,
-      },
-
-      xcamp: {
-        slug: 'xcamp',
-        description:
-          'Xcamp is an educational platform with multi-step onboarding and learning flows. The product was already in production with an active user base when I joined.',
-        roleAndContext: {
-          role: 'Frontend Angular Developer & UI/UX Designer',
-          period: '2025',
-          summary:
-            'I joined an existing Angular 17 codebase carrying visual technical debt, responsive inconsistencies and no clear component conventions. The challenge was not to build from scratch — it was to improve without breaking.',
-        },
-        challenges: [
-          {
-            title: 'Codebase with no established conventions',
-            description:
-              'Existing components had duplicated logic, inline styles mixed with SCSS and inconsistent naming, making it hard to understand the scope of any change.',
-          },
-          {
-            title: 'No responsive support on critical flows',
-            description:
-              'The main multi-step flows did not work correctly on mobile or tablet. These were the highest-conversion flows in the product and any change carried high risk.',
-          },
-          {
-            title: 'Design and development disconnected',
-            description:
-              'No flows were documented in Figma. Changes were implemented directly in code, creating misalignment between what design expected and what was delivered.',
-          },
-        ],
-        keyDecisionsAndResults: [
-          {
-            decision: 'Component audit before touching code',
-            detail:
-              'Before modifying anything, I mapped all 30+ existing components to identify logic duplication, visual inconsistencies and hidden dependencies.',
-            result:
-              'A prioritized refactor plan that avoided breaking production functionality and reduced CSS code duplication by 40%.',
-          },
-          {
-            decision: 'Define flows in Figma before implementing',
-            detail:
-              'I established the process of documenting 8+ end-to-end flows in Figma before writing a single line of code, creating a visual contract between design and development.',
-            result:
-              'Fewer review iterations and clear expectation alignment, accelerating delivery for each flow.',
-          },
-          {
-            decision: 'Progressive responsive migration with SCSS/BEM',
-            detail:
-              'I refactored key styles adopting SCSS with BEM as convention and migrated the critical multi-step flows to mobile-first responsive design without affecting the desktop experience.',
-            result:
-              'Main flows working correctly at every breakpoint and a style foundation the team adopted as the standard for new development.',
-          },
-          {
-            decision: 'Creation of ~15 new components aligned to the design system',
-            detail:
-              'I built new components following the established conventions, documenting their API and use cases to reduce the team\'s adoption curve.',
-            result:
-              'Visual and functional consistency between new and existing modules, with components the team could reuse without modifications.',
-          },
-        ],
-        url: 'https://xchange.eco',
-      },
-
-      freelance: {
-        label: 'freelance projects',
-        clinica: {
-          slug: 'clinica-pos',
-          description:
-            'A comprehensive management app for a functional-medicine clinic in Mexico City. The client operated entirely on paper: physical records, manual billing and no inventory tracking.',
-          roleAndContext: {
-            role: 'Fullstack Developer (freelance)',
-            period: '2023 – 2024',
-            summary:
-              'I was the sole developer on the project, responsible for architecture, design, development and deployment. Since the client had no technical background, I also managed requirements definition and the adoption process.',
-          },
-          challenges: [
-            {
-              title: 'Ambiguous and evolving requirements',
-              description:
-                'The client did not know precisely what they needed until they saw something working. Requirements kept evolving throughout the build.',
-            },
-            {
-              title: 'Sensitive medical data',
-              description:
-                'The app handles real patient clinical records. Access control and data integrity could not be an afterthought — they had to be solved at the design level.',
-            },
-            {
-              title: 'POS with complex billing logic',
-              description:
-                'Billing included partial payments, outstanding balances across visits and a mix of products and services. Incorrect logic directly impacted the client\'s revenue.',
-            },
-          ],
-          keyDecisionsAndResults: [
-            {
-              decision: 'MERN stack with modular architecture',
-              detail:
-                'I chose MongoDB for schema flexibility with clinical records — each patient\'s structure varied by treatment. I split the app into independent modules (records, POS, inventory, billing) to deliver incremental value.',
-              result:
-                'A production system with 4 functional modules, 200+ registered patients and real adoption by the clinic\'s team.',
-            },
-            {
-              decision: 'RBAC with JWT from day one',
-              detail:
-                'I implemented role-based access control (doctor, receptionist, admin) using JWT before building any module, to avoid retrofitting permissions into an already-built system.',
-              result:
-                'Patient data protected by role from day one. Zero unauthorized access incidents during the adoption period.',
-            },
-            {
-              decision: 'Real-time sync between POS and inventory',
-              detail:
-                'I designed the sales flow to update inventory synchronously before confirming the transaction, preventing stock inconsistencies.',
-              result:
-                'Ticket sync under 100ms with always-consistent stock, eliminating discrepancies between what was sold and what was available.',
-            },
-          ],
-        },
-
-        coLabora: {
-          slug: 'co-labora',
-          description:
-            'A coworking space discovery and rental platform. Hosts publish their spaces and users find, book and pay directly on the platform.',
-          roleAndContext: {
-            role: 'Fullstack Developer (freelance)',
-            period: '2023 – 2024',
-            summary:
-              'I took the entire project from Figma to production as the sole developer, making architecture decisions, integrating third-party services and managing deployment.',
-          },
-          challenges: [
-            {
-              title: 'Multiple critical third-party integrations',
-              description:
-                'Google Maps, Stripe and SendGrid had to work reliably and in coordination. A failure in any of them broke core product flows.',
-            },
-            {
-              title: 'Image management at scale',
-              description:
-                'Hosts upload multiple photos per space. Without optimization, load times and storage costs would scale quickly.',
-            },
-            {
-              title: 'Booking flow with complex states',
-              description:
-                'A booking moves through multiple states (available, pending, confirmed, cancelled) with different business logic at each stage and associated notifications.',
-            },
-          ],
-          keyDecisionsAndResults: [
-            {
-              decision: 'AWS S3 + Sharp for images',
-              detail:
-                'I built an upload pipeline that automatically resizes images with Sharp before pushing them to S3, generating optimized variants for different display contexts.',
-              result:
-                'Significantly reduced load times and controlled storage costs from the first user.',
-            },
-            {
-              decision: 'Stripe with explicit payment state handling',
-              detail:
-                'I implemented the Stripe flow explicitly handling every possible state (succeeded, failed, requires_action) with clear user feedback and automatic booking status updates.',
-              result:
-                'Zero bookings confirmed with a failed payment. Robust checkout flow with automatic recovery from transient errors.',
-            },
-            {
-              decision: 'SendGrid for transactional notifications',
-              detail:
-                'I configured automatic notifications on every booking state change: confirmation, 24-hour reminder, cancellation and post-stay review request.',
-              result:
-                'Automated communication between hosts and users with no manual intervention, reducing friction in the booking process.',
-            },
-          ],
-        },
-      },
+  {
+    slug: 'zone-club',
+    num: '02',
+    tier: 'primary',
+    image: null,
+    motif: 'court',
+    confidential: false,
+    stack: ['Figma', 'Design System', 'WCAG', 'Dirección visual'],
+    url: null,
+    es: {
+      kicker: 'Diseño de producto · Sistema de diseño',
+      name: 'Zone Club',
+      subtitle: 'Identidad y experiencia para un club de pádel, construida desde mi sistema Cantera.',
+      year: '2025',
+      blurb:
+        'Diseñé Cantera como sistema visual y lo apliqué a Zone Club con tipografía Fraunces y Hanken Grotesk, una paleta derivada de cantera rosa y un acento verde azulado inspirado en la cancha.',
+      problem:
+        'Un club deportivo necesita verse memorable sin caer en la estética genérica de gimnasio. La marca debía sentirse local, premium y clara en pantallas de reserva y comunicación.',
+      role: 'UI/UX Designer. Dirección visual, sistema de diseño, componentes y narrativa del caso.',
+      did: [
+        'Definí color, tipografía, espaciado, componentes y tono visual.',
+        'Construí un caso de estudio de nueve páginas como narrativa de proceso, no como presentación de ventas.',
+        'Respaldé decisiones con capturas verificables de competidores y criterios de accesibilidad WCAG.',
+        'Eliminé datos inventados y dejé solo argumentos que podía defender.',
+      ],
+      result: 'Un sistema con identidad propia y un caso que muestra criterio, no solo gusto visual.',
+      note: null,
+    },
+    en: {
+      kicker: 'Product design · Design system',
+      name: 'Zone Club',
+      subtitle: 'Identity and experience for a padel club, built on top of my Cantera system.',
+      year: '2025',
+      blurb:
+        'I designed Cantera as a visual system and applied it to Zone Club with Fraunces and Hanken Grotesk, a palette derived from pink cantera stone and a teal accent taken from the court.',
+      problem:
+        'A sports club needs to look memorable without falling into generic gym aesthetics. The brand had to feel local, premium and legible across booking screens and communications.',
+      role: 'UI/UX Designer. Visual direction, design system, components and the case narrative.',
+      did: [
+        'Defined colour, typography, spacing, components and visual tone.',
+        'Built a nine-page case study as a process narrative, not a sales deck.',
+        'Backed decisions with verifiable competitor captures and WCAG accessibility criteria.',
+        'Removed invented data and kept only arguments I could defend.',
+      ],
+      result: 'A system with its own identity, and a case that shows judgement rather than just taste.',
+      note: null,
     },
   },
-};
+
+  {
+    slug: 'co-labora',
+    num: '03',
+    tier: 'primary',
+    image: '/images/Colabora.webp',
+    motif: null,
+    confidential: false,
+    stack: ['Angular 18', 'NestJS', 'Prisma', 'PostgreSQL', 'Stripe', 'Figma'],
+    url: null,
+    es: {
+      kicker: 'Producto personal · Marketplace',
+      name: 'Co-Labora',
+      subtitle: 'Marketplace de coworking para anfitriones que rentan espacios y profesionales que los reservan.',
+      year: '2024 – 2025',
+      blurb:
+        'Diseñé y construí Co-Labora de punta a punta. Angular 18 con SSR en frontend, NestJS con Prisma y PostgreSQL en backend, pagos y comisiones con Stripe, y un sistema de diseño completo en Figma.',
+      problem:
+        'Reservar un espacio de trabajo suele depender de mensajes sueltos, precios poco claros y confianza informal. Co-Labora ordena descubrimiento, reserva y pago en un solo flujo.',
+      role:
+        'Product Designer y Full Stack Developer. Investigación de flujo, sistema visual, frontend, backend y modelo de datos.',
+      did: [
+        'Definí roles Owner y Worker con permisos y flujos separados.',
+        'Diseñé un sistema visual cálido con terracota, salvia, tipografía Quicksand, escala de 4 px e iconos Lucide.',
+        'Construí frontend Angular 18 con componentes standalone, SSR y estado con señales.',
+        'Construí backend NestJS con Prisma, PostgreSQL, autenticación JWT y guardias por rol.',
+        'Integré Stripe para pagos y comisión de plataforma.',
+      ],
+      result: 'Un producto completo para demostrar diseño, arquitectura y criterio de negocio en un mismo caso.',
+      note: null,
+    },
+    en: {
+      kicker: 'Personal product · Marketplace',
+      name: 'Co-Labora',
+      subtitle: 'A coworking marketplace for hosts who rent out spaces and professionals who book them.',
+      year: '2024 – 2025',
+      blurb:
+        'I designed and built Co-Labora end to end. Angular 18 with SSR on the frontend, NestJS with Prisma and PostgreSQL on the backend, payments and platform fees through Stripe, and a complete design system in Figma.',
+      problem:
+        'Booking a workspace usually depends on loose messages, unclear pricing and informal trust. Co-Labora puts discovery, booking and payment into a single flow.',
+      role:
+        'Product Designer and Full Stack Developer. Flow research, visual system, frontend, backend and data model.',
+      did: [
+        'Defined Owner and Worker roles with separate permissions and flows.',
+        'Designed a warm visual system with terracotta, sage, Quicksand type, a 4 px scale and Lucide icons.',
+        'Built an Angular 18 frontend with standalone components, SSR and signal-based state.',
+        'Built a NestJS backend with Prisma, PostgreSQL, JWT authentication and role guards.',
+        'Integrated Stripe for payments and the platform fee.',
+      ],
+      result: 'A complete product that shows design, architecture and business judgement in a single case.',
+      note: null,
+    },
+  },
+
+  {
+    slug: 'proline',
+    num: '04',
+    tier: 'secondary',
+    image: '/images/Proline.webp',
+    motif: null,
+    confidential: false,
+    stack: ['React', 'TypeScript', 'PostHog', 'Redis', 'Storybook', 'Vitest'],
+    url: 'https://m.proline.mx',
+    playStore: true,
+    es: {
+      kicker: 'Startup · Comunidad deportiva gamificada',
+      name: 'Proline',
+      subtitle: 'Único responsable frontend y UI en una plataforma de comunidades deportivas.',
+      year: '2025',
+      blurb:
+        'Rediseñé el onboarding móvil, construí pruebas A/B con PostHog y un sistema de monetización con anuncios controlado por feature flags propios.',
+      problem:
+        'La plataforma necesitaba activar usuarios, probar cambios sin desplegar a ciegas y monetizar sin romper la experiencia de la comunidad.',
+      role: 'Frontend Developer y UI Owner.',
+      did: [
+        'Rediseñé el onboarding móvil.',
+        'Implementé experimentación A/B con PostHog.',
+        'Construí feature flags con caché en Redis, asignación por hash MD5 y apagado de emergencia.',
+        'Escribí historias de Storybook y pruebas con Vitest para la librería de componentes.',
+      ],
+      result:
+        'Más control para experimentar, medir y apagar funciones riesgosas sin depender de un despliegue urgente.',
+      note: null,
+    },
+    en: {
+      kicker: 'Startup · Gamified sports community',
+      name: 'Proline',
+      subtitle: 'Sole frontend and UI owner on a sports communities platform.',
+      year: '2025',
+      blurb:
+        'I redesigned mobile onboarding, built A/B testing with PostHog and an ad monetization system driven by in-house feature flags.',
+      problem:
+        'The platform needed to activate users, test changes without deploying blind, and monetize without breaking the community experience.',
+      role: 'Frontend Developer and UI Owner.',
+      did: [
+        'Redesigned mobile onboarding.',
+        'Implemented A/B experimentation with PostHog.',
+        'Built feature flags with Redis caching, MD5-hash bucketing and an emergency kill switch.',
+        'Wrote Storybook stories and Vitest tests for the component library.',
+      ],
+      result:
+        'More control to experiment, measure and switch off risky features without depending on an urgent deploy.',
+      note: null,
+    },
+  },
+
+  {
+    slug: 'xcamp',
+    num: '05',
+    tier: 'secondary',
+    image: '/images/xcamp.webp',
+    motif: null,
+    confidential: false,
+    stack: ['Angular 17', 'TypeScript', 'SCSS', 'BEM', 'Figma'],
+    url: 'https://xchange.eco',
+    es: {
+      kicker: 'Equipo internacional · Angular',
+      name: 'Xcamp',
+      subtitle: 'Refactor responsive y librería de componentes en Angular 17.',
+      year: '2025',
+      blurb:
+        'Trabajé con un equipo internacional en una plataforma para el ecosistema startup. Lideré el paso a una interfaz responsive y mantuve la librería de componentes.',
+      problem:
+        'La interfaz necesitaba funcionar en pantallas distintas sin duplicar patrones ni perder consistencia.',
+      role: 'Frontend Developer.',
+      did: [
+        'Lideré el refactor responsive.',
+        'Mantuve componentes reutilizables.',
+        'Trabajé con Angular 17, TypeScript, SCSS y BEM.',
+      ],
+      result: 'Una base visual más consistente y fácil de extender.',
+      note: null,
+    },
+    en: {
+      kicker: 'International team · Angular',
+      name: 'Xcamp',
+      subtitle: 'Responsive refactor and component library in Angular 17.',
+      year: '2025',
+      blurb:
+        'I worked with an international team on a platform for the startup ecosystem. I led the move to a responsive interface and maintained the component library.',
+      problem:
+        'The interface needed to work across screen sizes without duplicating patterns or losing consistency.',
+      role: 'Frontend Developer.',
+      did: [
+        'Led the responsive refactor.',
+        'Maintained reusable components.',
+        'Worked with Angular 17, TypeScript, SCSS and BEM.',
+      ],
+      result: 'A more consistent visual foundation that is easier to extend.',
+      note: null,
+    },
+  },
+];
+
+export const getCase = (slug) => CASES.find((c) => c.slug === slug);
+export const primaryCases = () => CASES.filter((c) => c.tier === 'primary');
+export const secondaryCases = () => CASES.filter((c) => c.tier === 'secondary');

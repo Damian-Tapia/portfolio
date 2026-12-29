@@ -25,23 +25,6 @@
   --pad-x: clamp(20px, 5vw, 56px);
 }
 
-/* Paletas alternas (tweakable) */
-[data-palette="noche"] {
-  --c-hueso: #18120d;
-  --c-hueso-warm: #221a12;
-  --c-negro: #f4ece0;
-  --c-negro-soft: #e5d9c3;
-  --c-tinta: #e0d3ba;
-  --c-terracota: #e07a52;
-  --c-oxido: #c25a3a;
-}
-[data-palette="festivo"] {
-  --c-terracota: #ff6a3d;
-  --c-ocre: #ffb627;
-  --c-rosa: #e63b79;
-  --c-oxido: #a03ed8;
-}
-
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 html, body { margin: 0; padding: 0; }
@@ -52,7 +35,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-::selection { background: var(--c-terracota); color: var(--c-hueso); }
+::selection { background: var(--c-oxido); color: var(--c-hueso); }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }

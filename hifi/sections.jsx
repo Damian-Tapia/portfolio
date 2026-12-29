@@ -1,175 +1,483 @@
 'use client';
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useId } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { COPY } from './copy.jsx';
-import { TEXT } from './projects/projects.jsx';
-import { PP, Papel, Garland, Cempasuchil, Vela } from './papel-picado.jsx';
+import { getCase, primaryCases, secondaryCases } from './projects/projects.jsx';
+import { CaseMotif } from './motifs.jsx';
+import { SITE, CV_URL } from './config.js';
+import { PP, Garland, Cempasuchil, Vela } from './papel-picado.jsx';
 
-// ─── LOADER ──────────────────────────────────────────────
-function Loader({ onDone, durationMs = 3000, lang }) {
+/* ─── LOADER ──────────────────────────────────────────────
+   Corto a propósito: la marca se nota, pero no cuesta la
+   atención de alguien que entra a revisar el portfolio.      */
+function Loader({ onDone, durationMs = 900, lang }) {
   const t = COPY[lang].loader;
-  const [step, setStep] = useState(0); // 0=dark, 1=candle, 2=papers, 3=ready
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setStep(1), 200);
-    const t2 = setTimeout(() => setStep(2), durationMs * 0.35);
-    const t3 = setTimeout(() => setStep(3), durationMs * 0.75);
-    const t4 = setTimeout(() => setExiting(true), durationMs);
-    const t5 = setTimeout(() => onDone(), durationMs + 600);
-    return () => [t1,t2,t3,t4,t5].forEach(clearTimeout);
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      onDone();
+      return undefined;
+    }
+    const t1 = setTimeout(() => setExiting(true), durationMs);
+    const t2 = setTimeout(() => onDone(), durationMs + 350);
+    return () => [t1, t2].forEach(clearTimeout);
   }, [durationMs, onDone]);
 
-  const msgs = [t.step1, t.step2, t.step3, t.ready];
-  const palette = [PP.terracota, PP.ocre, PP.oxido, PP.rosa, PP.negro];
-  const pats = ['code','flower','skull','cross','star'];
-
   return (
-    <div className="loader" data-exiting={exiting}>
-      <div className="loader-bg"/>
+    <div className="loader" data-exiting={exiting} role="status" aria-live="polite">
+      <div className="loader-bg" />
       <div className="loader-inner">
-        {/* papers row */}
-        <div className="loader-papers">
-          {palette.map((c, i) => (
-            <div key={i} className="loader-paper" data-show={step >= 2} style={{ animationDelay: `${i * 0.1}s` }}>
-              <Papel id={`load-${i}`} color={c} pattern={pats[i]} w={96} h={78}/>
-            </div>
-          ))}
-        </div>
-        {/* candle */}
-        <div className="loader-candle" data-show={step >= 1}>
-          <Vela size={52} lit={step >= 1}/>
-        </div>
-        {/* status text */}
-        <div className="loader-status">
-          <div className="loader-msg" key={step}>{msgs[Math.min(step, 3)]}</div>
-          <div className="loader-bar">
-            <div className="loader-bar-fill" style={{ width: `${Math.min(100, (step+1) * 28)}%` }}/>
-          </div>
-        </div>
+        <Vela size={48} lit />
+        <p className="loader-msg mono">{t.ready}</p>
       </div>
     </div>
   );
 }
 
-// ─── NAV ──────────────────────────────────────────────
-function Nav({ lang, setLang, palette, setPalette }) {
+/* ─── NAV ────────────────────────────────────────────────── */
+function Nav({ lang, setLang }) {
   const n = COPY[lang].nav;
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 80);
-    window.addEventListener('scroll', onScroll);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  const links = [
-    { id: 'inicio', href: '#inicio' },
-    { id: 'sobre', href: '#sobre' },
-    { id: 'obra', href: '#obra' },
-    { id: 'stack', href: '#stack' },
-    { id: 'contacto', href: '#contacto' },
-  ];
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return (
-    <nav className="nav" data-scrolled={scrolled}>
+    <nav className="nav" data-scrolled={scrolled} aria-label={lang === 'es' ? 'Principal' : 'Main'}>
       <div className="nav-inner">
         <a href="#inicio" className="nav-brand">
-          <span className="nav-brand-dot"/>
-          <span className="nav-brand-text">damian<span className="nav-brand-tld">.dev</span></span>
+          <span className="nav-brand-dot" aria-hidden="true" />
+          <span className="nav-brand-text">
+            damian<span className="nav-brand-tld">.dev</span>
+          </span>
         </a>
+
         <ul className="nav-links">
-          {links.map(l => (
-            <li key={l.id}><a href={l.href}>{n[l.id]}</a></li>
+          {n.links.map((l) => (
+            <li key={l.id}>
+              <a href={l.href}>{l.label}</a>
+            </li>
           ))}
         </ul>
+
         <div className="nav-tools">
-          <button className="nav-lang" onClick={() => setLang(lang === 'es' ? 'en' : 'es')}>
+          <button
+            type="button"
+            className="nav-lang"
+            onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+            aria-label={lang === 'es' ? 'Switch to English' : 'Cambiar a español'}
+          >
             <span className={lang === 'es' ? 'on' : 'off'}>ES</span>
-            <span className="sep">/</span>
+            <span className="sep" aria-hidden="true">/</span>
             <span className={lang === 'en' ? 'on' : 'off'}>EN</span>
           </button>
+          <a href="#casos" className="btn btn-primary btn-sm nav-cta">{n.cta}</a>
+          <button
+            type="button"
+            className="nav-burger"
+            aria-expanded={open}
+            aria-controls="nav-mobile"
+            aria-label={open ? n.menuClose : n.menuOpen}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </button>
         </div>
+      </div>
+
+      <div className="nav-mobile" id="nav-mobile" data-open={open} hidden={!open}>
+        <ul>
+          {n.links.map((l) => (
+            <li key={l.id}>
+              <a href={l.href} onClick={() => setOpen(false)}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+        {CV_URL && (
+          <a href={CV_URL} className="btn btn-ghost btn-sm" download onClick={() => setOpen(false)}>
+            {n.ctaSecondary}
+          </a>
+        )}
       </div>
     </nav>
   );
 }
 
-// ─── HERO ──────────────────────────────────────────────
+/* ─── HERO ────────────────────────────────────────────────── */
 function Hero({ lang }) {
   const h = COPY[lang].hero;
+  const n = COPY[lang].nav;
   return (
     <section id="inicio" className="hero">
-      <Garland pieces={[
-        { color: PP.terracota, pattern: 'code' },
-        { color: PP.ocre, pattern: 'flower' },
-        { color: PP.negro, pattern: 'skull' },
-        { color: PP.oxido, pattern: 'cross' },
-        { color: PP.rosa, pattern: 'heart' },
-        { color: PP.terracota, pattern: 'star' },
-        { color: PP.ocre, pattern: 'code' },
-      ]}/>
+      <Garland
+        pieces={[
+          { color: PP.terracota, pattern: 'code' },
+          { color: PP.ocre, pattern: 'flower' },
+          { color: PP.negro, pattern: 'skull' },
+          { color: PP.oxido, pattern: 'cross' },
+          { color: PP.rosa, pattern: 'heart' },
+          { color: PP.terracota, pattern: 'star' },
+          { color: PP.ocre, pattern: 'code' },
+        ]}
+      />
       <div className="hero-inner">
-        <div className="hero-meta">
-          <span className="dot-pulse"/>
-          <span className="mono">{h.role}</span>
-        </div>
-        <h1 className="hero-title">
-          <span className="hero-greeting mono">{h.greeting}</span>
-          <span className="hero-name">{h.name}</span>
-          <span className="hero-tag">
-            {h.tagline} <em>{h.taglineHl}</em>
-          </span>
-        </h1>
-        <p className="hero-bio">{h.bio}</p>
+        <p className="hero-eyebrow mono">
+          <span className="dot-pulse" aria-hidden="true" />
+          {h.eyebrow}
+        </p>
+
+        <h1 className="hero-title">{h.title}</h1>
+
+        <p className="hero-sub hero-sub-full">{h.subtitle}</p>
+        <p className="hero-sub hero-sub-short">{h.subtitleShort}</p>
+
+        <ul className="hero-facts">
+          {h.facts.map((f) => (
+            <li key={f} className="mono">{f}</li>
+          ))}
+        </ul>
+
         <div className="hero-ctas">
-          <a href="#obra" className="btn btn-primary">{h.cta1}<span className="btn-arrow">→</span></a>
+          <a href="#casos" className="btn btn-primary">
+            {h.cta1}
+            <span className="btn-arrow" aria-hidden="true">→</span>
+          </a>
           <a href="#contacto" className="btn btn-ghost">{h.cta2}</a>
+          {CV_URL && (
+            <a href={CV_URL} className="btn btn-ghost" download>{n.ctaSecondary}</a>
+          )}
         </div>
-        <div className="hero-deco">
-          <Cempasuchil size={56}/>
-          <Cempasuchil size={36} petalColor="var(--c-oxido)"/>
-          <Cempasuchil size={44}/>
+
+        <p className="hero-note">{h.note}</p>
+
+        <div className="hero-deco" aria-hidden="true">
+          <Cempasuchil size={52} />
+          <Cempasuchil size={34} petalColor="var(--c-oxido)" />
         </div>
-        <div className="hero-scroll mono">{h.scroll} ↓</div>
       </div>
     </section>
   );
 }
 
-// ─── ABOUT ──────────────────────────────────────────────
+/* ─── CASOS ───────────────────────────────────────────────── */
+function CaseVisual({ c, l }) {
+  if (c.image) {
+    return (
+      <Image
+        src={c.image}
+        alt={`${l.name} — ${l.subtitle}`}
+        fill
+        sizes="(max-width: 860px) 100vw, 45vw"
+        style={{ objectFit: 'contain' }}
+      />
+    );
+  }
+  if (c.motif) {
+    return <CaseMotif motif={c.motif} title={`${l.name} — ${l.kicker}`} />;
+  }
+  return null;
+}
+
+function PrimaryCaseCard({ c, lang, onOpen, t }) {
+  const l = c[lang];
+  const headingId = `case-${c.slug}-title`;
+  return (
+    <article className="case-card" aria-labelledby={headingId}>
+      <div className="case-visual">
+        <CaseVisual c={c} l={l} />
+      </div>
+      <div className="case-body">
+        <p className="case-kicker mono">
+          <span className="case-num">N° {c.num}</span>
+          <span className="case-sep" aria-hidden="true">·</span>
+          {l.kicker}
+        </p>
+        <h3 className="case-name" id={headingId}>{l.name}</h3>
+        <p className="case-subtitle">{l.subtitle}</p>
+        <p className="case-blurb">{l.blurb}</p>
+        <ul className="stack-chips" aria-label={t.stack}>
+          {c.stack.map((s) => (
+            <li key={s} className="chip mono">{s}</li>
+          ))}
+        </ul>
+        <button type="button" className="btn btn-primary case-open" onClick={() => onOpen(c.slug)}>
+          {t.open}
+          <span className="btn-arrow" aria-hidden="true">→</span>
+          <span className="sr-only"> — {l.name}</span>
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function SecondaryCaseCard({ c, lang, onOpen, t }) {
+  const l = c[lang];
+  const headingId = `case-${c.slug}-title`;
+  return (
+    <article className="loteria-card" aria-labelledby={headingId}>
+      <div className="loteria-corners" aria-hidden="true">
+        <span /><span /><span /><span />
+      </div>
+      <div className="loteria-illustration">
+        <CaseVisual c={c} l={l} />
+      </div>
+      <div className="loteria-body">
+        <p className="loteria-num mono">N° {c.num} · {l.year}</p>
+        <h3 className="loteria-name" id={headingId}>{l.name}</h3>
+        <p className="loteria-subtitle">{l.subtitle}</p>
+        <ul className="stack-chips" aria-label={t.stack}>
+          {c.stack.slice(0, 4).map((s) => (
+            <li key={s} className="chip chip-sm mono">{s}</li>
+          ))}
+        </ul>
+        <button type="button" className="link-btn mono loteria-open" onClick={() => onOpen(c.slug)}>
+          {t.open}
+          <span aria-hidden="true"> →</span>
+          <span className="sr-only"> — {l.name}</span>
+        </button>
+      </div>
+    </article>
+  );
+}
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
+function CaseModal({ slug, lang, onClose }) {
+  const c = getCase(slug);
+  const t = COPY[lang].cases;
+  const l = c[lang];
+  const panelRef = useRef(null);
+  const titleId = useId();
+  const [closing, setClosing] = useState(false);
+
+  const close = useCallback(() => {
+    setClosing(true);
+    setTimeout(onClose, 180);
+  }, [onClose]);
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement;
+    const panel = panelRef.current;
+    panel?.focus();
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if (e.key !== 'Tab' || !panel) return;
+      const items = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
+    };
+  }, [close]);
+
+  return (
+    <div className={`modal-overlay${closing ? ' modal-closing' : ''}`} onClick={close}>
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className={`modal-panel${closing ? ' modal-closing' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="modal-close" onClick={close} aria-label={t.close}>
+          <span aria-hidden="true">✕</span>
+        </button>
+
+        <header className="modal-header">
+          <p className="modal-kicker mono">{l.kicker}</p>
+          <h2 className="modal-name" id={titleId}>{l.name}</h2>
+          <p className="modal-period mono">{l.subtitle} · {l.year}</p>
+        </header>
+
+        <section className="modal-block">
+          <h3 className="modal-block-title mono">{t.problem}</h3>
+          <p>{l.problem}</p>
+        </section>
+
+        <section className="modal-block">
+          <h3 className="modal-block-title mono">{t.role}</h3>
+          <p>{l.role}</p>
+        </section>
+
+        <section className="modal-block">
+          <h3 className="modal-block-title mono">{t.did}</h3>
+          <ul className="modal-list">
+            {l.did.map((d) => <li key={d}>{d}</li>)}
+          </ul>
+        </section>
+
+        <section className="modal-block">
+          <h3 className="modal-block-title mono">{t.result}</h3>
+          <p className="modal-result">{l.result}</p>
+        </section>
+
+        <section className="modal-block">
+          <h3 className="modal-block-title mono">{t.stack}</h3>
+          <ul className="stack-chips modal-stack">
+            {c.stack.map((s) => <li key={s} className="chip chip-sm mono">{s}</li>)}
+          </ul>
+        </section>
+
+        {l.note && (
+          <p className="modal-note">
+            <strong className="mono">{t.confidential}:</strong> {l.note}
+          </p>
+        )}
+
+        <footer className="modal-links">
+          <Link href={`/proyectos/${c.slug}`} className="modal-link-btn mono">
+            {t.fullCase} <span aria-hidden="true">→</span>
+          </Link>
+          {c.url && (
+            <a href={c.url} target="_blank" rel="noopener noreferrer" className="modal-link-btn mono">
+              {t.visit} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {c.playStore && <span className="modal-playstore mono">{t.playStore}</span>}
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+/* Las dos secciones de casos se renderizan por separado porque Proceso
+   va entre ellas. El estado del modal vive en la página.                 */
+function CasesPrimary({ lang, onOpen }) {
+  const t = COPY[lang].cases;
+  return (
+    <section id="casos" className="cases">
+      <div className="section-inner">
+        <SectionHeader num="01" label={t.label} title={t.title} subtitle={t.subtitle} />
+        <div className="case-list">
+          {primaryCases().map((c) => (
+            <PrimaryCaseCard key={c.slug} c={c} lang={lang} onOpen={onOpen} t={t} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CasesSecondary({ lang, onOpen }) {
+  const t = COPY[lang].cases;
+  return (
+    <section id="respaldo" className="cases cases-secondary">
+      <div className="section-inner">
+        <SectionHeader num="03" label={t.secondaryLabel} title={t.secondaryTitle} />
+        <div className="loteria-grid">
+          {secondaryCases().map((c) => (
+            <SecondaryCaseCard key={c.slug} c={c} lang={lang} onOpen={onOpen} t={t} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── PROCESO CON IA ──────────────────────────────────────── */
+function Process({ lang }) {
+  const p = COPY[lang].process;
+  return (
+    <section id="proceso" className="process">
+      <div className="section-inner">
+        <SectionHeader num="02" label={p.label} title={p.title} subtitle={p.subtitle} />
+        <ol className="process-list">
+          {p.steps.map((s) => (
+            <li key={s.n} className="process-step">
+              <span className="process-num mono">{s.n}</span>
+              <h3 className="process-step-title">{s.t}</h3>
+              <p className="process-step-body">{s.d}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="process-closing">{p.closing}</p>
+      </div>
+    </section>
+  );
+}
+
+/* ─── SOBRE MÍ ────────────────────────────────────────────── */
 function About({ lang }) {
   const a = COPY[lang].about;
   return (
     <section id="sobre" className="about">
-      <Garland pieces={[
-        { color: PP.ocre, pattern: 'flower' },
-        { color: PP.oxido, pattern: 'skull' },
-        { color: PP.terracota, pattern: 'cross' },
-        { color: PP.ocre, pattern: 'flower' },
-      ]}/>
       <div className="section-inner">
-        <SectionHeader num="02" label={a.label} title={a.title} subtitle={a.subtitle}/>
+        <SectionHeader num="04" label={a.label} title={a.title} />
         <div className="about-grid">
           <div className="about-portrait">
-            <div className="about-frame">
+            <figure className="about-frame">
               <div className="about-img">
-                <Image src="/images/ofrenda-profile.png" alt="Damian Tapia" fill sizes="(max-width: 820px) 90vw, 352px" style={{ objectFit: 'cover' }}/>
+                <Image
+                  src="/images/ofrenda-profile.jpg"
+                  alt={a.portraitAlt}
+                  fill
+                  sizes="(max-width: 820px) 80vw, 340px"
+                  style={{ objectFit: 'cover' }}
+                />
               </div>
-              <div className="about-frame-tag mono">{a.frameTag}</div>
-            </div>
-            <div className="about-petals">
-              <Cempasuchil size={40}/>
-              <Cempasuchil size={28} petalColor="var(--c-oxido)"/>
+              <figcaption className="about-frame-tag mono">{a.portraitCaption}</figcaption>
+            </figure>
+            <div className="about-petals" aria-hidden="true">
+              <Cempasuchil size={36} />
+              <Cempasuchil size={24} petalColor="var(--c-oxido)" />
             </div>
           </div>
+
           <div className="about-body">
-            {a.body.map((p, i) => (<p key={i} className="about-p">{p}</p>))}
+            {a.body.map((p) => <p key={p.slice(0, 24)} className="about-p">{p}</p>)}
             <dl className="about-meta">
-              {a.meta.map((m, i) => (
-                <div key={i} className="about-meta-row">
+              {a.meta.map((m) => (
+                <div key={m.k} className="about-meta-row">
                   <dt>{m.k}</dt>
-                  <dd className={m.live ? 'live' : ''}>{m.v}</dd>
+                  <dd>{m.v}</dd>
                 </div>
               ))}
+              <div className="about-meta-row about-meta-wide">
+                <dt>{a.interestsLabel}</dt>
+                <dd>{a.interests}</dd>
+              </div>
             </dl>
           </div>
         </div>
@@ -178,344 +486,101 @@ function About({ lang }) {
   );
 }
 
-// ─── PROJECTS (Lotería) ──────────────────────────────────
-function getProjectDetail(lang, slug) {
-  const p = TEXT[lang].projects;
-  return [p.proline, p.xcamp, p.freelance.clinica, p.freelance.coLabora]
-    .find(proj => proj.slug === slug);
-}
-
-function ProjectModal({ detail, cardName, lang, onClose }) {
-  const [closing, setClosing] = useState(false);
-
-  const close = useCallback(() => {
-    setClosing(true);
-    setTimeout(onClose, 200);
-  }, [onClose]);
-
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && close();
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [close]);
-
-  const es = lang === 'es';
-  const desc      = es ? detail.descripcion                    : detail.description;
-  const rol       = es ? detail.rolYContexto.rol               : detail.roleAndContext.role;
-  const periodo   = es ? detail.rolYContexto.periodo           : detail.roleAndContext.period;
-  const resumen   = es ? detail.rolYContexto.resumen           : detail.roleAndContext.summary;
-  const desafios  = es ? detail.desafios                       : detail.challenges;
-  const decisiones = es ? detail.decisionesClaveYResultados    : detail.keyDecisionsAndResults;
-
+/* ─── SKILLS ──────────────────────────────────────────────── */
+function Skills({ lang }) {
+  const s = COPY[lang].skills;
   return (
-    <div className={`modal-overlay${closing ? ' modal-closing' : ''}`} onClick={close}>
-      <div className={`modal-panel${closing ? ' modal-closing' : ''}`} onClick={e => e.stopPropagation()}>
-        <button className="modal-close mono" onClick={close}>✕</button>
-        <div className="modal-header">
-          <span className="modal-role mono">{rol}</span>
-          <h2 className="modal-name">{cardName}</h2>
-          <span className="modal-period mono">{periodo}</span>
-        </div>
-        <p className="modal-context">{desc}</p>
-        <p className="modal-summary">{resumen}</p>
-
-        <div className="modal-section-title mono">{es ? '— desafíos' : '— challenges'}</div>
-        <ul className="modal-highlights">
-          {desafios.map((d, i) => (
-            <li key={i}>
-              <strong>{es ? d.titulo : d.title}</strong>
-              <span>{es ? d.descripcion : d.description}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="modal-section-title mono">{es ? '— decisiones clave' : '— key decisions'}</div>
-        <ul className="modal-decisions">
-          {decisiones.map((d, i) => (
-            <li key={i}>
-              <strong>{d.decision}</strong>
-              <span className="decision-detail">{es ? d.detalle : d.detail}</span>
-              <span className="decision-result">{es ? d.resultado : d.result}</span>
-            </li>
-          ))}
-        </ul>
-
-        {detail.url && (
-          <div className="modal-links">
-            <a href={detail.url} target="_blank" rel="noopener noreferrer" className="modal-link-btn mono">
-              {es ? 'visitar sitio →' : 'visit site →'}
-            </a>
-            {detail.playStore && (
-              <span className="modal-playstore mono">
-                {es ? '↳ disponible en Google Play' : '↳ available on Google Play'}
-              </span>
-            )}
-          </div>
-        )}
-
-      </div>
-    </div>
-  );
-}
-
-function Projects({ lang }) {
-  const p = COPY[lang].projects;
-  const [flipped, setFlipped] = useState({});
-  const [activeProject, setActiveProject] = useState(null);
-  const featured = p.cards.find(c => c.featured);
-  const rest = p.cards.filter(c => !c.featured);
-  const toggleFlip = (num) => setFlipped(f => ({ ...f, [num]: !f[num] }));
-
-  return (
-    <section id="obra" className="projects">
-      <Garland pieces={[
-        { color: PP.terracota, pattern: 'star' },
-        { color: PP.ocre, pattern: 'flower' },
-        { color: PP.oxido, pattern: 'heart' },
-        { color: PP.rosa, pattern: 'cross' },
-        { color: PP.negro, pattern: 'skull' },
-        { color: PP.terracota, pattern: 'code' },
-      ]}/>
+    <section id="stack" className="skills">
       <div className="section-inner">
-        <SectionHeader num="03" label={p.label} title={p.title} subtitle={p.subtitle}/>
-
-        {/* Featured loteria card — big */}
-        <FeaturedCard
-          card={featured}
-          lang={lang}
-          featuredLabel={p.featured}
-          detail={getProjectDetail(lang, featured.slug)}
-          flipped={!!flipped[featured.num]}
-          onFlip={() => toggleFlip(featured.num)}
-          onShowMore={(slug) => setActiveProject(slug)}
-        />
-
-        {/* Grid of rest */}
-        <div className="loteria-grid">
-          {rest.map(card => (
-            <LoteriaCard
-              key={card.num}
-              card={card}
-              lang={lang}
-              detail={getProjectDetail(lang, card.slug)}
-              flipped={!!flipped[card.num]}
-              onFlip={() => toggleFlip(card.num)}
-              onShowMore={(slug) => setActiveProject(slug)}
-            />
+        <SectionHeader num="05" label={s.label} title={s.title} />
+        <div className="skills-grid">
+          {s.cats.map((cat) => (
+            <section key={cat.t} className="skills-cat">
+              <h3 className="skills-cat-title mono">{cat.t}</h3>
+              <ul className="skills-cat-items">
+                {cat.items.map((i) => <li key={i}>{i}</li>)}
+              </ul>
+            </section>
           ))}
         </div>
-
-        {/* <div className="projects-foot">
-          <a href="#" className="link-arrow mono">{p.viewAll}</a>
-        </div> */}
-      </div>
-
-      {activeProject && (
-        <ProjectModal
-          detail={getProjectDetail(lang, activeProject)}
-          cardName={p.cards.find(c => c.slug === activeProject)?.name}
-          lang={lang}
-          onClose={() => setActiveProject(null)}
-        />
-      )}
-    </section>
-  );
-}
-
-const PROJECT_IMAGES = {
-  'proline':   '/images/Proline.png',
-  'xcamp':     '/images/xcamp.png',
-  'co-labora': '/images/Colabora.png',
-};
-
-function FeaturedCard({ card, lang, featuredLabel, detail, flipped, onFlip, onShowMore }) {
-  const img = PROJECT_IMAGES[card.slug];
-  return (
-    <div className={`featured-card ${flipped ? 'flipped' : ''}`} onClick={onFlip}>
-      <div className="featured-inner">
-        <div className="featured-front">
-          <div className="featured-illustration">
-            {img
-              ? <Image src={img} alt={card.name} fill sizes="(max-width: 720px) 100vw, 55vw" style={{ objectFit: 'contain' }} />
-              : <div className="featured-icon-big">{card.icon}</div>
-            }
-            <div className="featured-bg-pattern"/>
-          </div>
-          <div className="featured-meta">
-            <div className="featured-badges">
-              <span className="badge badge-primary">{featuredLabel.toUpperCase()}</span>
-              <span className="mono num">N° {card.num}</span>
-              <span className="mono year">· {card.year}</span>
-            </div>
-            <h3 className="featured-name">{card.name}</h3>
-            <div className="featured-tag mono">{card.tag}</div>
-            <p className="featured-blurb">{card.blurb}</p>
-            <div className="featured-kpi">
-              <div className="kpi-val">{card.meta}</div>
-              <div className="kpi-label mono">{lang === 'es' ? 'impacto medido' : 'measured impact'}</div>
-            </div>
-            <div className="stack-chips">
-              {card.stack.map(s => <span key={s} className="chip mono">{s}</span>)}
-            </div>
-            <div className="featured-cta mono">{lang === 'es' ? 'click · voltear carta' : 'click · flip card'} ⟲</div>
-          </div>
-        </div>
-        <div className="featured-back">
-          <div className="back-pattern"/>
-          <div className="back-center">
-            <div className="back-label mono">{lang === 'es' ? 'CASO DE ESTUDIO' : 'CASE STUDY'}</div>
-            <h4>{card.name}</h4>
-            <p>{lang === 'es' ? detail?.descripcion : detail?.description}</p>
-            <button
-              className="btn btn-primary"
-              onClick={e => { e.stopPropagation(); onShowMore(card.slug); }}
-            >
-              {lang === 'es' ? 'mostrar más →' : 'show more →'}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function LoteriaCard({ card, lang, detail, flipped, onFlip, onShowMore }) {
-  const img = PROJECT_IMAGES[card.slug];
-  return (
-    <div className={`loteria-card ${flipped ? 'flipped' : ''}`} onClick={onFlip}>
-      <div className="loteria-inner">
-        <div className="loteria-front">
-          <div className="loteria-illustration">
-            {img
-              ? <Image src={img} alt={card.name} fill sizes="(max-width: 520px) 100vw, (max-width: 900px) 50vw, 33vw" style={{ objectFit: 'contain', padding: '8px' }} />
-              : <div className="loteria-icon">{card.icon}</div>
-            }
-          </div>
-          <div className="loteria-caption">
-            <div className="loteria-num mono">N° {card.num}</div>
-            <div className="loteria-name">{card.name}</div>
-            <div className="loteria-tag mono">{card.tag} · {card.year}</div>
-          </div>
-          <div className="loteria-corners">
-            <span/><span/><span/><span/>
-          </div>
-        </div>
-        <div className="loteria-back">
-          <div className="loteria-back-inner">
-            <div className="loteria-back-num mono">N° {card.num}</div>
-            <div className="loteria-back-name">{card.name}</div>
-            <p className="loteria-back-blurb">
-              {(() => {
-                const d = lang === 'es' ? detail?.descripcion : detail?.description;
-                return d && d.length > 130 ? d.slice(0, 130) + '…' : d;
-              })()}
-            </p>
-            <div className="stack-chips">
-              {card.stack.map(s => <span key={s} className="chip mono chip-sm">{s}</span>)}
-            </div>
-            <button
-              className="btn btn-primary loteria-case-btn"
-              onClick={e => { e.stopPropagation(); onShowMore(card.slug); }}
-            >
-              {lang === 'es' ? 'mostrar más →' : 'show more →'}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── STACK (editorial — from direction C) ─────────────────
-function Stack({ lang }) {
-  const s = COPY[lang].stack;
-  const [hovered, setHovered] = useState(null);
-  return (
-    <section id="stack" className="stack">
-      <Garland pieces={[
-        { color: PP.ocre, pattern: 'star' },
-        { color: PP.terracota, pattern: 'flower' },
-        { color: PP.oxido, pattern: 'cross' },
-        { color: PP.ocre, pattern: 'heart' },
-      ]}/>
-      <div className="section-inner">
-        <SectionHeader num="04" label={s.label} title={s.title} subtitle={s.subtitle}/>
-        <div className="stack-hint mono">{s.hint}</div>
-        <ol className="stack-list">
-          {s.cats.map((cat, i) => (
-            <li key={cat.t}
-              className={`stack-row ${hovered === i ? 'on' : ''}`}
-              onMouseEnter={() => setHovered(i)}
-              onMouseLeave={() => setHovered(null)}>
-              <div className="stack-row-num mono">0{i+1}</div>
-              <div className="stack-row-candle">
-                <Vela size={36} lit={hovered === i}/>
-              </div>
-              <div className="stack-row-main">
-                <div className="stack-row-title">{cat.t.toUpperCase()}</div>
-                <ul className="stack-row-items">
-                  {cat.items.map(t => (<li key={t}>{t}</li>))}
-                </ul>
-              </div>
-              <div className="stack-row-count mono">{cat.items.length}</div>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );
 }
 
-// ─── CONTACT ──────────────────────────────────────────────
+/* ─── CONTACTO ────────────────────────────────────────────── */
 function Contact({ lang }) {
   const c = COPY[lang].contact;
   const [copied, setCopied] = useState(false);
-  const email = 'manlio.tapia@outlook.com';
-  const copy = () => {
-    navigator.clipboard?.writeText(email).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* el enlace mailto y el texto visible siguen disponibles */
+    }
   };
+
   return (
     <section id="contacto" className="contact">
-      <Garland pieces={[
-        { color: PP.rosa, pattern: 'heart' },
-        { color: PP.ocre, pattern: 'flower' },
-        { color: PP.terracota, pattern: 'cross' },
-        { color: PP.oxido, pattern: 'skull' },
-        { color: PP.negro, pattern: 'star' },
-      ]}/>
+      <Garland
+        pieces={[
+          { color: PP.rosa, pattern: 'heart' },
+          { color: PP.ocre, pattern: 'flower' },
+          { color: PP.terracota, pattern: 'cross' },
+          { color: PP.oxido, pattern: 'skull' },
+          { color: PP.negro, pattern: 'star' },
+        ]}
+      />
       <div className="section-inner">
-        <SectionHeader num="05" label={c.label} title={c.title} subtitle={c.subtitle}/>
+        <SectionHeader num="06" label={c.label} title={c.title} />
         <div className="contact-card">
-          <div className="contact-altar">
-            <Cempasuchil size={48}/>
-            <Vela size={72} lit/>
-            <Cempasuchil size={48}/>
+          <div className="contact-altar" aria-hidden="true">
+            <Cempasuchil size={40} />
+            <Vela size={64} lit />
+            <Cempasuchil size={40} />
           </div>
-          <div className="contact-actions">
-            <button className="contact-email" onClick={copy}>
-              <span className="mono">{email}</span>
-              <span className="contact-copy">{copied ? c.copied : c.emailBtn}</span>
-            </button>
-            <div className="contact-or mono">{c.or}</div>
-            <div className="contact-socials">
-              {[
-                { k: 'github', l: 'GitHub', ic: 'gh', href: 'https://github.com/Damian-Tapia' },
-                { k: 'linkedin', l: 'LinkedIn', ic: 'in', href: 'https://www.linkedin.com/in/mantapia/' },
-              ].map(s => (
-                <a key={s.k} href={s.href} target="_blank" rel="noopener noreferrer" className="social-chip">
-                  <span className="social-ic mono">{s.ic}</span>
-                  <span className="social-l">{s.l}</span>
-                  <span className="social-arrow">↗</span>
-                </a>
-              ))}
-            </div>
+
+          <p className="contact-body">{c.body}</p>
+
+          <div className="contact-ctas">
+            <a href={`mailto:${SITE.email}`} className="btn btn-primary">{c.cta1}</a>
+            <a
+              href={SITE.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-ghost btn-on-dark"
+            >
+              {c.cta2}
+            </a>
+            {CV_URL && (
+              <a href={CV_URL} className="btn btn-ghost btn-on-dark" download>{c.cv}</a>
+            )}
           </div>
+
+          <ul className="contact-links">
+            <li>
+              <span className="contact-links-k mono">{c.emailLabel}</span>
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              <button type="button" className="link-btn mono contact-copy" onClick={copy}>
+                {copied ? c.copied : c.copy}
+              </button>
+            </li>
+            <li>
+              <span className="contact-links-k mono">LinkedIn</span>
+              <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+                {SITE.linkedinLabel} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <span className="contact-links-k mono">GitHub</span>
+              <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+                {SITE.githubLabel} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
@@ -528,54 +593,25 @@ function Footer({ lang }) {
   return (
     <footer className="footer mono">
       <div className="footer-inner">
-        <span>{c.footer}{y}</span>
-        <span className="footer-r">♦ Damian Tapia</span>
+        <span>{c.footer} · © {y}</span>
+        <span className="footer-r">Damian Tapia</span>
       </div>
     </footer>
   );
 }
 
-// ─── SHARED SECTION HEADER ─────────────────────────────────
+/* ─── SECTION HEADER ──────────────────────────────────────── */
 function SectionHeader({ num, label, title, subtitle }) {
   return (
     <header className="sh">
-      <div className="sh-num mono">{num}</div>
+      <p className="sh-num mono" aria-hidden="true">{num}</p>
       <div className="sh-text">
-        <div className="sh-label mono">— {label}</div>
+        <p className="sh-label mono">— {label}</p>
         <h2 className="sh-title">{title}</h2>
-        {subtitle && <div className="sh-subtitle">{subtitle}</div>}
+        {subtitle && <p className="sh-subtitle">{subtitle}</p>}
       </div>
     </header>
   );
 }
 
-// ─── FALLING PETALS ────────────────────────────────────────
-function FallingPetals({ on = true, count = 16 }) {
-  const petals = React.useMemo(() =>
-    [...Array(count)].map((_, i) => ({
-      left: Math.random() * 100,
-      delay: Math.random() * 12,
-      dur: 12 + Math.random() * 10,
-      size: 14 + Math.random() * 16,
-      drift: -40 + Math.random() * 80,
-      hue: Math.random() > 0.4 ? 'var(--c-ocre)' : 'var(--c-terracota)',
-    })), [count]);
-  if (!on) return null;
-  return (
-    <div className="petals-layer" aria-hidden>
-      {petals.map((p, i) => (
-        <span key={i} className="petal" style={{
-          left: `${p.left}%`,
-          animationDelay: `${p.delay}s`,
-          animationDuration: `${p.dur}s`,
-          width: p.size,
-          height: p.size * 1.6,
-          background: p.hue,
-          '--drift': `${p.drift}px`,
-        }}/>
-      ))}
-    </div>
-  );
-}
-
-export { Loader, Nav, Hero, About, Projects, Stack, Contact, Footer, FallingPetals };
+export { Loader, Nav, Hero, CasesPrimary, CasesSecondary, CaseModal, Process, About, Skills, Contact, Footer };
